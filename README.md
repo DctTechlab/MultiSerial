@@ -44,3 +44,5 @@ cd MultiSerial
 ## 许可
 
 © MultiCOMLab。项目原创代码按 [GPL-3.0-only](LICENSE) 发布。Qt 等第三方组件适用各自的许可证，详见[第三方声明](THIRD_PARTY_NOTICES.md)和[许可文件](licenses/README.md)。
+
+打开“更多 → 关于”，可以离线阅读 GPL、LGPL 和第三方声明。官方 Windows 构建动态链接 Qt 6.8.3，允许替换兼容的 Qt 库。源代码页和程序旁的 `SOURCES.md` 提供对应源码及校验值。分发程序前请阅读[发布检查清单](docs/distribution.md)。

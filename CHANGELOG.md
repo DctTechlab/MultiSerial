@@ -1,5 +1,12 @@
 # 更新记录 · Changelog
 
+## 未发布 · Unreleased
+
+- “关于”新增 Qt 版权、离线许可证、第三方声明和对应源码入口。
+- Windows 构建附带源码说明。提供 Qt 源码下载校验工具。
+
+Added offline license texts and Qt notices, a source manifest for Windows builds and a tool for verifying Qt source downloads.
+
 ## 1.0.0.0
 
 首个公开源码版本，面向 Windows x64。

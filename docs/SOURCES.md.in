@@ -1,0 +1,29 @@
+**MultiSerial @PROJECT_VERSION@**
+
+@APP_SOURCE@
+
+[项目主页 · Project](https://github.com/usejuyotemu82-boop/MultiSerial) · [反馈失效链接 · Report a broken link](https://github.com/usejuyotemu82-boop/MultiSerial/issues)
+
+**Qt @Qt6_VERSION@**
+
+@QT_SOURCE_NOTE@
+
+[Qt Base](https://download.qt.io/archive/qt/6.8/6.8.3/submodules/qtbase-everywhere-src-6.8.3.tar.xz)
+
+SHA-256 56001b905601bb9023d399f3ba780d7fa940f3e4861e496a7c490331f49e0b80
+
+[Qt Serial Port](https://download.qt.io/archive/qt/6.8/6.8.3/submodules/qtserialport-everywhere-src-6.8.3.tar.xz)
+
+SHA-256 c164a0392dc7cab3d072fa8fdcacc8fc4f3e685234b021b3128020719cdf5fa5
+
+**替换 Qt 库 · Replacing Qt libraries**
+
+退出程序，备份程序目录。用接口兼容的库替换相应 DLL 和插件，保持原有文件名及目录结构，然后重新启动。官方构建使用 MSVC 2022 x64。构建参数见 licenses/sbom/ 中对应模块的 SPDX 文件。
+
+Close MultiSerial and back up its directory. Replace the DLLs and plugins with compatible builds using the same file names and subdirectories, then restart. The reference build uses MSVC 2022 x64. See the module SPDX files in licenses/sbom/ for Qt build settings.
+
+**获取源码 · Source availability**
+
+源码可免费下载。离线分发时请同时提供对应源码和构建脚本。如果下载地址失效，请联系提供此程序的分发者获取对应版本。
+
+Source downloads are free of charge. For offline distribution, include the corresponding sources and build scripts. If a link stops working, contact the distributor of your copy for the exact sources.

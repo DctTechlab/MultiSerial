@@ -52,6 +52,7 @@
 #include <QTableWidget>
 #include <QTableView>
 #include <QTextBlock>
+#include <QTextBrowser>
 #include <QTextCursor>
 #include <QTextLayout>
 #include <QtTest>
@@ -4287,22 +4288,44 @@ private slots:
         QCoreApplication::setApplicationVersion(MainWindow::buildVersion());
         const auto restoreVersion = qScopeGuard([&] { QCoreApplication::setApplicationVersion(previousVersion); });
 
+        const auto savedTheme = ui::currentTheme();
+        const auto restoreTheme = qScopeGuard([savedTheme] { ui::applyTheme(*qApp, savedTheme); });
+        ui::applyTheme(*qApp, ui::Theme::Light);
         MainWindow window;
         window.show();
         auto *more = window.findChild<QPushButton *>("moreMenuButton");
         auto *about = window.findChild<QAction *>("aboutAction");
         QVERIFY(more && more->menu() && about);
         QVERIFY(more->menu()->actions().contains(about));
-        QString shown;
+        QString shown, qtNotice;
+        QStringList captions, pages, sourceLinks;
+        bool startsAtTop = false;
         bool seen = false;
         QTimer poll;
         poll.setInterval(10);
         connect(&poll, &QTimer::timeout, &window, [&] {
             for (QWidget *widget : QApplication::topLevelWidgets()) {
-                auto *dialog = qobject_cast<QMessageBox *>(widget);
+                auto *dialog = qobject_cast<QDialog *>(widget);
                 if (!dialog || !dialog->isVisible() || dialog->objectName() != QStringLiteral("aboutDialog")) continue;
                 seen = true;
-                shown = dialog->informativeText();
+                if (auto *label = dialog->findChild<QLabel *>("aboutVersion")) shown = label->text();
+                if (auto *label = dialog->findChild<QLabel *>("qtNotice")) qtNotice = label->text();
+                if (auto *tabs = dialog->findChild<QTabWidget *>("aboutTabs")) {
+                    for (int i = 0; i < tabs->count(); ++i) {
+                        tabs->setCurrentIndex(i);
+                        captions << tabs->tabText(i);
+                        if (auto *view = qobject_cast<QTextBrowser *>(tabs->currentWidget())) {
+                            pages << view->toPlainText();
+                            if (i == 0) {
+                                startsAtTop = view->verticalScrollBar()->value() == 0;
+                                for (auto block = view->document()->begin(); block.isValid(); block = block.next())
+                                    for (auto it = block.begin(); !it.atEnd(); ++it)
+                                        if (it.fragment().charFormat().isAnchor())
+                                            sourceLinks << it.fragment().charFormat().anchorHref();
+                            }
+                        }
+                    }
+                }
                 poll.stop();
                 dialog->accept();
                 return;
@@ -4321,7 +4344,38 @@ private slots:
         poll.stop();
         watchdog.stop();
         QVERIFY(seen);
-        QVERIFY2(shown.split(QLatin1Char('\n')).contains(QStringLiteral("版本 V") + version), qPrintable(shown));
+        QCOMPARE(shown, QStringLiteral("版本 V") + version);
+        QVERIFY(qtNotice.contains(QString::fromLatin1(qVersion())));
+        QVERIFY(qtNotice.contains("The Qt Company Ltd. and other contributors"));
+        QVERIFY(qtNotice.contains("GNU LGPL v3"));
+        QCOMPARE(captions, QStringList({"源代码", "第三方声明", "GPL v3", "LGPL v3"}));
+        QCOMPARE(pages.size(), 4);
+        QVERIFY(startsAtTop);
+        for (const QString &module : {QStringLiteral("qtbase"), QStringLiteral("qtserialport")})
+            QVERIFY(sourceLinks.contains("https://download.qt.io/archive/qt/6.8/6.8.3/submodules/" + module + "-everywhere-src-6.8.3.tar.xz"));
+        const auto revision = QRegularExpression("Git · ([a-f0-9]{40})").match(pages[0]);
+        if (revision.hasMatch())
+            QVERIFY(sourceLinks.contains("https://github.com/usejuyotemu82-boop/MultiSerial/archive/" + revision.captured(1) + ".tar.gz"));
+        else
+            QVERIFY(pages[0].contains("Development build"));
+        QVERIFY(pages[0].contains("Qt Base") && pages[0].contains("Qt Serial Port"));
+        QVERIFY(pages[0].contains("56001b905601bb90") && pages[0].contains("c164a0392dc7cab3"));
+        QVERIFY(pages[1].contains("LGPL-3.0-only") && pages[1].contains("reverse engineer"));
+        QCOMPARE(pages[2].simplified(), readText("LICENSE").simplified());
+        QCOMPARE(pages[3].simplified(), readText("licenses/qtbase/LICENSES/LGPL-3.0-only.txt").simplified());
+        const auto language = ms::uiLanguage();
+        const auto restoreLanguage = qScopeGuard([language] { ms::setUiLanguage(language); });
+        ms::setUiLanguage(ms::UiLanguage::English);
+        ui::applyTheme(*qApp, ui::Theme::Dark);
+        captions.clear();
+        pages.clear();
+        poll.start();
+        watchdog.start(3000);
+        about->trigger();
+        poll.stop();
+        watchdog.stop();
+        QCOMPARE(shown, QStringLiteral("Version V") + version);
+        QCOMPARE(captions, QStringList({"Source code", "Third-party notices", "GPL v3", "LGPL v3"}));
 
         // The README names the current version once, and no other version.
         const QString readme = readText(QStringLiteral("README.md"));

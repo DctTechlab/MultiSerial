@@ -1,15 +1,26 @@
-# Third-party components
+# Qt · LGPL-3.0-only
 
-This application dynamically links Qt 6.8.3 Core, Gui, Widgets and SerialPort from the official open-source Qt distribution. Qt Network and the network information, TLS, generic touch-input, GIF and JPEG plugins are not deployed (`build.ps1` passes `--skip-plugin-types generic,networkinformation,tls --exclude-plugins qgif,qjpeg` to windeployqt). The deployed Qt plugins are the Windows platform plugin, the Windows style plugin and the ICO image format plugin. Qt libraries are distributed as separate DLLs and can be replaced with compatible builds.
+Qt © The Qt Company Ltd. and other contributors.
 
-- Qt: https://www.qt.io/
-- Qt licensing information: https://www.qt.io/licensing/open-source-lgpl-obligations
-- Qt 6.8.3 source archive directory: https://download.qt.io/archive/qt/6.8/6.8.3/submodules/
-- Qt Base v6.8.3 sources: https://code.qt.io/cgit/qt/qtbase.git/tree/?h=v6.8.3
-- Qt SerialPort v6.8.3 sources: https://code.qt.io/cgit/qt/qtserialport.git/tree/?h=v6.8.3
+MultiSerial 使用 Qt 开源版，按 GNU LGPL 第 3 版动态链接 Qt 库和插件。你可以修改、替换这些库，运行使用兼容修改版的程序，并为调试这些修改进行逆向工程。MultiSerial 原创代码按 GNU GPL 第 3 版发布。
 
-Qt open-source components contain LGPLv3/GPL licensing alternatives and third-party notices. See the upstream license texts and notices collected in `licenses/` and the exact source archives above. Qt source code has not been modified by this project.
+MultiSerial uses the open-source edition of Qt under the GNU Lesser General Public License version 3. You may modify and replace the Qt libraries, run the application with compatible modified libraries and reverse engineer it to debug those changes. The original MultiSerial code is licensed under GPL-3.0-only.
 
-The packaged Windows runtime may include Microsoft Visual C++ runtime DLLs. They are not deployed by Qt's windeployqt (the build script runs it with `--no-compiler-runtime`); `build.ps1` copies `msvcp140*.dll` and `vcruntime140*.dll` for Release builds from the redistributable directory of the same Visual Studio installation that compiled the program (`VC\Redist\MSVC\<version>\x64\Microsoft.VC*.CRT`, which is `Microsoft.VC143.CRT` for Visual Studio 2022). These are Microsoft components, subject to their applicable redistributable terms.
+- GNU GPL v3 · LICENSE
+- GNU LGPL v3 · licenses/qtbase/LICENSES/LGPL-3.0-only.txt
+- 第三方归属与许可 · Component notices and licenses · licenses/
+- 对应源码和替换步骤 · Corresponding sources and replacement instructions · SOURCES.md
 
-MultiSerial application code is licensed under GPL-3.0-only. See LICENSE. The project repository is https://github.com/usejuyotemu82-boop/MultiSerial . If you distribute binaries, provide the corresponding sources and build instructions for the exact versions you ship, including applicable Qt sources and any changes. A link to the latest branch alone does not identify those sources.
+## Windows x64 · Qt 6.8.3
+
+The reference build uses unmodified Qt Base (Core, Gui, Widgets, qwindows, qmodernwindowsstyle and qico) and Qt Serial Port. Qt Test is used for tests only. Qt DLLs and plugins remain separate and replaceable. Additional third-party works in Qt retain their own terms. The upstream attribution materials and software bills of materials in licenses/ cover more than the deployed subset.
+
+[Qt licensing](https://www.qt.io/development/open-source-lgpl-obligations) · [Qt source archives](https://download.qt.io/archive/qt/6.8/6.8.3/submodules/)
+
+## Microsoft
+
+Windows deployments may include Microsoft Visual C++ runtime libraries (msvcp140*.dll, vcruntime140*.dll) and the Direct3D shader compiler (D3Dcompiler_47.dll). These components are governed by their respective Microsoft terms. Verify redistribution rights for the exact runtime and SDK files you ship.
+
+## Redistribution
+
+Keep these notices, LICENSE, SOURCES.md and the licenses/ directory with the application. Provide the exact corresponding source code, including build scripts and any changes. For online distribution, place clear source download instructions next to the binary download and maintain access to the sources.

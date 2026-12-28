@@ -52,6 +52,26 @@ set_target_properties(multi_serial_ui_resources PROPERTIES AUTOMOC OFF AUTORCC O
 target_link_libraries(multi_serial_ui_resources PRIVATE Qt6::Core)
 target_sources(multi_serial_ui INTERFACE $<TARGET_OBJECTS:multi_serial_ui_resources>)
 
+# Keep the notices readable even when only the executable and its DLLs are copied.
+set(APP_SOURCE "开发构建。请向分发者索取本次构建的源码。 · Development build. Ask the distributor for the exact sources.")
+if(MULTISERIAL_SOURCE_REVISION)
+    string(LENGTH "${MULTISERIAL_SOURCE_REVISION}" revision_length)
+    if(NOT revision_length EQUAL 40 OR NOT MULTISERIAL_SOURCE_REVISION MATCHES "^[0-9a-f]+$")
+        message(FATAL_ERROR "Expected a full Git commit ID")
+    endif()
+    set(repo "https://github.com/usejuyotemu82-boop/MultiSerial")
+    set(APP_SOURCE "[对应源码 · Download source](${repo}/archive/${MULTISERIAL_SOURCE_REVISION}.tar.gz) · [构建说明 · Build instructions](${repo}/blob/${MULTISERIAL_SOURCE_REVISION}/README.md)\n\nGit · ${MULTISERIAL_SOURCE_REVISION}")
+endif()
+if(Qt6_VERSION VERSION_EQUAL "6.8.3")
+    set(QT_SOURCE_NOTE "官方构建使用以下两个未修改的模块。 · The reference build uses these two unmodified modules.")
+else()
+    set(QT_SOURCE_NOTE "**当前构建与下方 6.8.3 示例不匹配，请另行提供匹配的 Qt 源码。 · This build differs from the 6.8.3 example below. Supply matching Qt sources separately.**")
+endif()
+configure_file(docs/SOURCES.md.in generated/SOURCES.md @ONLY)
+qt_add_resources(multi_serial_ui_resources "source_info"
+    PREFIX "/legal" BASE "${CMAKE_CURRENT_BINARY_DIR}/generated"
+    FILES "${CMAKE_CURRENT_BINARY_DIR}/generated/SOURCES.md")
+
 qt_add_executable(MultiSerialQt WIN32 src/main.cpp)
 target_link_libraries(MultiSerialQt PRIVATE multi_serial_ui)
 if(WIN32)
@@ -89,3 +109,6 @@ if(BUILD_TESTING)
 endif()
 
 install(TARGETS MultiSerialQt RUNTIME DESTINATION .)
+install(FILES LICENSE THIRD_PARTY_NOTICES.md "${CMAKE_CURRENT_BINARY_DIR}/generated/SOURCES.md"
+    DESTINATION . COMPONENT Notices)
+install(DIRECTORY licenses DESTINATION . COMPONENT Notices)

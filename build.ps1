@@ -71,7 +71,21 @@ if ($exeInUse) {
 $savedPath = $env:PATH
 try {
     $env:PATH = (Join-Path $QtRoot 'bin') + ';' + $env:PATH
-    & $cmakeTool -S $projectDir -B $buildDir -G $generator -A x64 "-DCMAKE_GENERATOR_INSTANCE=$($vsRoot -replace '\\', '/')" "-DCMAKE_PREFIX_PATH=$QtRoot" '-DBUILD_TESTING=ON'
+    # Never label a dirty worktree, fork or unpublished commit as public source.
+    $revision = ''
+    if ((Test-Path -LiteralPath (Join-Path $projectDir '.git')) -and (Get-Command git -ErrorAction SilentlyContinue)) {
+        $origin = git -C $projectDir remote get-url origin 2>$null
+        if ($LASTEXITCODE -eq 0 -and $origin -match '^(https://github\.com/|git@github\.com:)usejuyotemu82-boop/MultiSerial(\.git)?$') {
+            $head = git -C $projectDir rev-parse --verify HEAD
+            $published = git -C $projectDir rev-parse --verify refs/remotes/origin/main 2>$null
+            if ($head -and $head -eq $published) {
+                $changes = git -C $projectDir status --porcelain
+                if ($LASTEXITCODE -eq 0 -and -not $changes) { $revision = $head }
+            }
+        }
+    }
+    if (-not $revision) { Write-Warning '未确认当前源码与公开分支一致。此构建仅供开发，请勿直接分发。' }
+    & $cmakeTool -S $projectDir -B $buildDir -G $generator -A x64 "-DCMAKE_GENERATOR_INSTANCE=$($vsRoot -replace '\\', '/')" "-DCMAKE_PREFIX_PATH=$QtRoot" '-DBUILD_TESTING=ON' "-DMULTISERIAL_SOURCE_REVISION=$revision"
     if ($LASTEXITCODE -ne 0) { throw 'CMake 配置失败。如果更换过 Visual Studio 或 Qt，请删除 build 目录后重试。' }
     & $cmakeTool --build $buildDir --config $Configuration --parallel
     if ($LASTEXITCODE -ne 0) { throw '编译失败。' }
@@ -114,9 +128,10 @@ try {
             Where-Object { $_.Name -like 'msvcp140*.dll' -or $_.Name -like 'vcruntime140*.dll' } |
             Copy-Item -Destination $stageDir
     }
-    Copy-Item -LiteralPath (Join-Path $projectDir 'LICENSE'),(Join-Path $projectDir 'THIRD_PARTY_NOTICES.md') -Destination $stageDir
-    if (Test-Path -LiteralPath (Join-Path $projectDir 'licenses')) {
-        Copy-Item -LiteralPath (Join-Path $projectDir 'licenses') -Destination $stageDir -Recurse -Force
+    & $cmakeTool --install $buildDir --config $Configuration --component Notices --prefix $stageDir | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw '无法部署许可和源码说明。' }
+    foreach ($notice in 'LICENSE','THIRD_PARTY_NOTICES.md','SOURCES.md','licenses\qtbase\LICENSES\LGPL-3.0-only.txt','licenses\qtserialport\LICENSES\LGPL-3.0-only.txt') {
+        if (-not (Test-Path -LiteralPath (Join-Path $stageDir $notice) -PathType Leaf)) { throw "缺少许可资料：$notice" }
     }
 
     # 2. 找出内容有变化的文件。要换的文件里只要有一个被占用，就在改动输出目录之前停下。

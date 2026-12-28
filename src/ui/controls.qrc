@@ -1,4 +1,9 @@
 <RCC>
+  <qresource prefix="/legal">
+    <file alias="GPL.txt">../../LICENSE</file>
+    <file alias="LGPL.txt">../../licenses/qtbase/LICENSES/LGPL-3.0-only.txt</file>
+    <file alias="notices.md">../../THIRD_PARTY_NOTICES.md</file>
+  </qresource>
   <qresource prefix="/controls">
     <file alias="down.png">assets/chevron-down.png</file>
     <file alias="up.png">assets/chevron-up.png</file>

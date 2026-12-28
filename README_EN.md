@@ -37,3 +37,5 @@ See the [detailed manual in Chinese](docs/user-guide.md) for buffering limits, f
 ## License
 
 © MultiCOMLab. Original project code is licensed under [GPL-3.0-only](LICENSE). Qt and other third-party components retain their own terms. See [third-party notices](THIRD_PARTY_NOTICES.md) and [license materials](licenses/README.md).
+
+Open **More → About** for offline copies of the GPL, LGPL and third-party notices. The Windows reference build dynamically links Qt 6.8.3 under LGPLv3. You may replace the Qt libraries with compatible builds. See the Source code tab or `SOURCES.md` beside the executable for source links and checksums. Before redistribution, see the [distribution checklist](docs/distribution.md).

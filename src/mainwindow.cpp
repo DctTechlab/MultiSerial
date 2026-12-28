@@ -7,6 +7,9 @@
 #include <QApplication>
 #include <QCloseEvent>
 #include <QCoreApplication>
+#include <QDesktopServices>
+#include <QDialog>
+#include <QFile>
 #include <QFrame>
 #include <QGuiApplication>
 #include <QHBoxLayout>
@@ -28,6 +31,8 @@
 #include <QStatusBar>
 #include <QStyledItemDelegate>
 #include <QTabWidget>
+#include <QTextBlock>
+#include <QTextBrowser>
 #include <QTime>
 #include <QTimer>
 #include <QVariantAnimation>
@@ -679,16 +684,87 @@ void MainWindow::promptForMarkerNote() {
 }
 
 void MainWindow::showAbout() {
-    const QString version = QCoreApplication::applicationVersion();
-    QMessageBox dialog(this);
+    QDialog dialog(this);
     dialog.setObjectName("aboutDialog");
-    dialog.setWindowTitle(ms::localized("关于", "About"));
-    dialog.setIconPixmap(windowIcon().pixmap(48, 48));
-    dialog.setTextFormat(Qt::PlainText);
-    dialog.setText(QApplication::applicationDisplayName());
-    dialog.setInformativeText(ms::localized("多串口监视与协议分析\n版本 V%1\n© MultiCOMLab", "Multi-port serial monitor and protocol analyzer\nVersion V%1\n© MultiCOMLab").arg(version));
-    dialog.setStandardButtons(QMessageBox::Ok);
-    dialog.button(QMessageBox::Ok)->setText(ms::localized("确定", "OK"));
+    dialog.setWindowTitle(ms::localized("关于 · 多串口监视与协议分析", "About · Multi-port serial monitor and protocol analyzer"));
+    dialog.resize(610, 480);
+    auto *layout = new QVBoxLayout(&dialog);
+    layout->setContentsMargins(18, 16, 18, 14);
+    layout->setSpacing(10);
+    auto *header = new QHBoxLayout;
+    auto *logo = new QLabel;
+    logo->setPixmap(windowIcon().pixmap(44, 44));
+    header->addWidget(logo);
+    auto *identity = new QVBoxLayout;
+    auto *title = new QLabel(QApplication::applicationDisplayName());
+    title->setObjectName("sessionTitle");
+    identity->addWidget(title);
+    auto *version = new QLabel(ms::localized("版本 V%1", "Version V%1").arg(QCoreApplication::applicationVersion()));
+    version->setObjectName("aboutVersion");
+    version->setProperty("role", "muted");
+    identity->addWidget(version);
+    header->addLayout(identity, 1);
+    header->addWidget(new QLabel(QStringLiteral("© MultiCOMLab  ·  GPL-3.0-only")));
+    layout->addLayout(header);
+
+    auto *notice = new QLabel(ms::localized(
+        "本程序使用 Qt %1，按 GNU LGPL v3 授权。许可全文见下方 GPL 和 LGPL 页签。",
+        "This app uses Qt %1 under GNU LGPL v3. See the GPL and LGPL tabs below.")
+        .arg(QString::fromLatin1(qVersion())) + QStringLiteral("\nQt © The Qt Company Ltd. and other contributors."));
+    notice->setObjectName("qtNotice");
+    notice->setWordWrap(true);
+    notice->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    layout->addWidget(notice);
+
+    auto *tabs = new QTabWidget;
+    tabs->setObjectName("aboutTabs");
+    layout->addWidget(tabs, 1);
+    const auto addPage = [&](const QString &caption, const QString &resource, bool markdown) {
+        auto *view = new QTextBrowser;
+        view->setOpenLinks(false);
+        view->setFrameShape(QFrame::NoFrame);
+        QFile file(QStringLiteral(":/legal/") + resource);
+        if (!file.open(QIODevice::ReadOnly)) {
+            view->setPlainText(ms::localized("无法读取 %1，请检查程序目录中的许可文件。",
+                                             "Cannot read %1. Check the notices beside the executable.").arg(resource));
+        } else if (markdown) {
+            view->document()->setMarkdown(QString::fromUtf8(file.readAll()), QTextDocument::MarkdownNoHTML);
+            // The Markdown importer hardcodes blue links even on dark backgrounds.
+            QList<QTextEdit::ExtraSelection> links;
+            for (auto block = view->document()->begin(); block.isValid(); block = block.next()) {
+                for (auto it = block.begin(); !it.atEnd(); ++it) {
+                    const auto part = it.fragment();
+                    if (!part.charFormat().isAnchor()) continue;
+                    QTextEdit::ExtraSelection link;
+                    link.cursor = QTextCursor(block);
+                    link.cursor.setPosition(part.position());
+                    link.cursor.setPosition(part.position() + part.length(), QTextCursor::KeepAnchor);
+                    link.format.setForeground(ui::currentTheme() == ui::Theme::Dark
+                                                  ? QColor("#a6c8ff") : QColor("#274da6"));
+                    link.format.setFontUnderline(true);
+                    links.append(link);
+                }
+            }
+            view->setExtraSelections(links);
+        } else {
+            view->setPlainText(QString::fromUtf8(file.readAll()));
+        }
+        view->document()->setDocumentMargin(14);
+        view->moveCursor(QTextCursor::Start);
+        connect(view, &QTextBrowser::anchorClicked, &dialog, [&dialog](const QUrl &url) {
+            if (url.scheme() == QStringLiteral("https") && !QDesktopServices::openUrl(url))
+                QMessageBox::information(&dialog, ms::localized("请在浏览器中打开", "Open in a browser"), url.toString());
+        });
+        tabs->addTab(view, caption);
+    };
+    addPage(ms::localized("源代码", "Source code"), QStringLiteral("SOURCES.md"), true);
+    addPage(ms::localized("第三方声明", "Third-party notices"), QStringLiteral("notices.md"), true);
+    addPage(QStringLiteral("GPL v3"), QStringLiteral("GPL.txt"), false);
+    addPage(QStringLiteral("LGPL v3"), QStringLiteral("LGPL.txt"), false);
+    auto *close = new QPushButton(ms::localized("关闭", "Close"));
+    close->setDefault(true);
+    connect(close, &QPushButton::clicked, &dialog, &QDialog::accept);
+    layout->addWidget(close, 0, Qt::AlignRight);
     dialog.exec();
 }
 

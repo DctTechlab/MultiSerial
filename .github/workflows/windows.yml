@@ -33,6 +33,14 @@ jobs:
       - name: Verify deployment
         shell: pwsh
         run: |
-          foreach ($item in 'MultiSerialQt.exe', 'Qt6SerialPort.dll', 'platforms\qwindows.dll', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'licenses\README.md') {
+          foreach ($item in 'MultiSerialQt.exe', 'Qt6SerialPort.dll', 'platforms\qwindows.dll', 'SOURCES.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'licenses\README.md', 'licenses\qtbase\LICENSES\LGPL-3.0-only.txt', 'licenses\qtserialport\LICENSES\LGPL-3.0-only.txt') {
             if (-not (Test-Path -LiteralPath (Join-Path dist $item))) { throw "Missing $item" }
+          }
+          $sources = Get-Content -Raw -Encoding UTF8 dist\SOURCES.md
+          if ($env:GITHUB_EVENT_NAME -eq 'push' -and $env:GITHUB_REPOSITORY -eq 'usejuyotemu82-boop/MultiSerial' -and
+              -not $sources.Contains("/archive/$env:GITHUB_SHA.tar.gz")) {
+            throw 'Source URL must identify this exact commit'
+          }
+          foreach ($module in 'qtbase','qtserialport') {
+            if (-not $sources.Contains("/$module-everywhere-src-6.8.3.tar.xz")) { throw "Missing Qt source for $module" }
           }
