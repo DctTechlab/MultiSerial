@@ -1,0 +1,29 @@
+<RCC>
+  <qresource prefix="/controls">
+    <file alias="down.png">assets/chevron-down.png</file>
+    <file alias="up.png">assets/chevron-up.png</file>
+    <file alias="down-disabled.png">assets/chevron-down-disabled.png</file>
+    <file alias="up-disabled.png">assets/chevron-up-disabled.png</file>
+    <file alias="down-dark.png">assets/chevron-down-dark.png</file>
+    <file alias="up-dark.png">assets/chevron-up-dark.png</file>
+    <file alias="down-dark-disabled.png">assets/chevron-down-dark-disabled.png</file>
+    <file alias="up-dark-disabled.png">assets/chevron-up-dark-disabled.png</file>
+    <file alias="check.png">assets/check.png</file>
+    <file alias="check@2x.png">assets/check@2x.png</file>
+    <file alias="menu-check.png">assets/menu-check.png</file>
+    <file alias="menu-check@2x.png">assets/menu-check@2x.png</file>
+    <file alias="menu-check-dark.png">assets/menu-check-dark.png</file>
+    <file alias="menu-check-dark@2x.png">assets/menu-check-dark@2x.png</file>
+  </qresource>
+  <qresource prefix="/branding">
+    <file alias="app-16.png">assets/app-16.png</file>
+    <file alias="app-20.png">assets/app-20.png</file>
+    <file alias="app-24.png">assets/app-24.png</file>
+    <file alias="app-32.png">assets/app-32.png</file>
+    <file alias="app-40.png">assets/app-40.png</file>
+    <file alias="app-48.png">assets/app-48.png</file>
+    <file alias="app-64.png">assets/app-64.png</file>
+    <file alias="app-128.png">assets/app-128.png</file>
+    <file alias="app-256.png">assets/app-256.png</file>
+  </qresource>
+</RCC>

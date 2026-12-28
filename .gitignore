@@ -1,0 +1,14 @@
+/build*/
+/dist/
+/out/
+/.vs/
+/.idea/
+*.user
+*.log
+*.bin
+.env
+.env.*
+*.pfx
+*.key
+*.pem
+__pycache__/

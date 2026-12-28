@@ -1,0 +1,39 @@
+# <img src="src/ui/assets/app-64.png" width="36" alt=""> MultiSerial
+
+[中文](README.md) · English　|　[Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
+
+A Windows serial monitor for debugging several devices at once. Each port has its own worker thread, framing rules and recording file. Insert one timestamped marker across connected ports to compare what each device did around the same event.
+
+![Three simulated ports in the receive monitor](docs/images/monitor-en.png)
+
+## Build and try the demo
+
+Install the Visual Studio 2022 Desktop development with C++ workload or equivalent Build Tools, CMake 3.21+ and Qt 6.8.3 for MSVC 2022 x64 with Widgets, SerialPort and Test. Run these commands in PowerShell 7, replacing the Qt path with your installation.
+
+```powershell
+git clone https://github.com/usejuyotemu82-boop/MultiSerial.git
+cd MultiSerial
+.\build.ps1 -QtRoot 'C:\Qt\6.8.3\msvc2022_64'
+.\dist\MultiSerialQt.exe --demo --language en
+```
+
+The demo simulates three ports without opening a physical device. Press **Ctrl+M** to mark an event. Switch between ports with **Ctrl+1** and **Ctrl+2**, then search for `MARK` with **Ctrl+F** to find that event in each log.
+
+For hardware, run `.\dist\MultiSerialQt.exe --language en`, add a channel, choose the port and baud rate, and connect. The app starts with no connections. Press **F2** to give each device a temporary name.
+
+## Inspect traffic
+
+- Read UTF-8 logs or HEX bytes. Use **F11** to focus on one channel while the others keep receiving.
+- Search with **Ctrl+F** and jump with **F3** or **Shift+F3**. In matching-lines mode, `timeout,error` matches either term.
+- Save the retained text log or record incoming raw bytes to a binary file.
+- Split frames by delimiter or fixed length. Validate CRC16/Modbus, SUM8 or XOR8. Select bytes to create fields, then step through the captured frames.
+
+![Frame timing and byte inspection in the demo](docs/images/protocol-en.png)
+
+For example, given `01 03 00 00 00 0A C5 CD`, choose a fixed length of 8 and CRC16/Modbus. Reading a big-endian unsigned 16-bit integer at zero-based offset 4 yields 10. The checksum option does not implement the full Modbus RTU protocol.
+
+See the [detailed manual in Chinese](docs/user-guide.md) for buffering limits, framing rules and shortcuts.
+
+## License
+
+© MultiCOMLab. Original project code is licensed under [GPL-3.0-only](LICENSE). Qt and other third-party components retain their own terms. See [third-party notices](THIRD_PARTY_NOTICES.md) and [license materials](licenses/README.md).
