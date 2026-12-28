@@ -34,7 +34,7 @@ Compression=lzma2
 SolidCompression=yes
 CloseApplications=no
 RestartApplications=no
-OutputBaseFilename=MultiSerial-v{#AppVer}-win64-Setup
+OutputBaseFilename=MultiSerial-win64-Setup
 
 [Languages]
 Name: "zh"; MessagesFile: "compiler:Languages\ChineseSimplified.isl"

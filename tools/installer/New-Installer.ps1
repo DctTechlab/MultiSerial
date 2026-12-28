@@ -60,7 +60,7 @@ try {
     }
     & $IsccPath '/Q' "/DPayload=$stage" "/O$out" (Join-Path $PSScriptRoot 'MultiSerial.iss')
     if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed ($LASTEXITCODE)." }
-    $name = "MultiSerial-v$version-win64-Setup.exe"
+    $name = 'MultiSerial-win64-Setup.exe'
     $setup = Join-Path $out $name
     $sha = (Get-FileHash -LiteralPath $setup -Algorithm SHA256).Hash.ToLowerInvariant()
     Set-Content -LiteralPath "$setup.sha256" -Value "$sha  $name" -Encoding Ascii

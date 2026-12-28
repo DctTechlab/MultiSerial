@@ -2,15 +2,17 @@
 
 中文 · [English](README_EN.md)　|　[使用手册](docs/user-guide.md) · [参与开发](CONTRIBUTING.md) · [更新记录](CHANGELOG.md)
 
-Windows 多串口调试工具 · V1.0.0.0 · C++17 / Qt 6
+[![下载 Windows 安装版](docs/images/download-windows.svg)](https://github.com/usejuyotemu82-boop/MultiSerial/releases/latest/download/MultiSerial-win64-Setup.exe)
 
-同时监看多台设备，在同一时刻给各路日志打标签，再从日志定位到需要分析的报文。每个串口有独立的收发线程、拆包规则和录制文件。
+Windows x64 最新正式版，已包含 Qt 运行库。下载后双击安装，从开始菜单打开 MultiSerial。 [更新说明、校验值与对应源码](https://github.com/usejuyotemu82-boop/MultiSerial/releases/latest)
+
+MultiSerial 是用 C++17 和 Qt 6 开发的多串口调试工具。你可以同时监看多台设备，在同一时刻给各路日志打标签，再从日志定位到需要分析的报文。每个串口有独立的收发线程、拆包规则和录制文件。
 
 ![三路模拟串口与接收监视](docs/images/monitor.png)
 
-## 第一次运行
+## 从源码构建与试用演示
 
-仓库提供源码。请在 Windows x64 上安装 Visual Studio 2022 或 Build Tools 的“使用 C++ 的桌面开发”工作负载、CMake 3.21+ 和 Qt 6.8.3 MSVC 2022 64 位套件，包含 Widgets、SerialPort 和 Test。
+如果要自行编译，请在 Windows x64 上安装 Visual Studio 2022 或 Build Tools 的“使用 C++ 的桌面开发”工作负载、CMake 3.21+ 和 Qt 6.8.3 MSVC 2022 64 位套件，包含 Widgets、SerialPort 和 Test。
 
 在 PowerShell 7 里执行下面的命令，将 Qt 路径改为自己的安装目录。
 
