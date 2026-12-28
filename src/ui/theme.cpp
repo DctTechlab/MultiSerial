@@ -312,6 +312,15 @@ void paintIcon(QPainter &p, Icon glyph, const QColor &color) {
         case Icon::Bookmark:
             p.drawPolygon(QPolygonF{{6, 4}, {18, 4}, {18, 20}, {12, 16}, {6, 20}});
             break;
+        case Icon::Download:
+            p.drawLine(12, 3, 12, 15);
+            p.drawPolyline(QPolygonF{{7, 10}, {12, 15}, {17, 10}});
+            p.drawPolyline(QPolygonF{{4, 15}, {4, 20}, {20, 20}, {20, 15}});
+            break;
+        case Icon::External:
+            p.drawLine(6, 18, 18, 6);
+            p.drawPolyline(QPolygonF{{7, 6}, {18, 6}, {18, 17}});
+            break;
         case Icon::Save:
             p.drawRoundedRect(QRectF(4, 3, 16, 18), 2, 2);
             p.drawRect(QRectF(8, 3, 8, 6));
@@ -614,6 +623,10 @@ void applyTheme(QApplication &app, Theme theme) {
         QListWidget#channelList QScrollBar:vertical, QListWidget#channelList QScrollBar::add-page:vertical, QListWidget#channelList QScrollBar::sub-page:vertical { background: @{railBg}; }
         QListWidget#channelList QScrollBar::handle:vertical { background: @{railBorder}; }
         QTabWidget::pane { background: @{surface}; border: none; }
+        QTabWidget#aboutTabs::pane { border-top: 1px solid @{border}; }
+        QFrame#aboutSources { background: @{surface}; }
+        QFrame#aboutSources QPushButton { min-height: 18px; }
+        QDialog#aboutDialog QLabel[role="muted"] { font-size: 12px; }
         QTabWidget#sessionTabs { background: @{surface}; }
         QTabWidget#sessionTabs::pane { border-top: 1px solid @{border}; }
         QTabWidget#sessionTabs::tab-bar { left: 12px; }

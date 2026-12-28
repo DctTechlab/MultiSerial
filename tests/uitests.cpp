@@ -4299,7 +4299,7 @@ private slots:
         QVERIFY(more->menu()->actions().contains(about));
         QString shown, qtNotice;
         QStringList captions, pages, sourceLinks;
-        bool startsAtTop = false;
+        QString sourceLabels;
         bool seen = false;
         QTimer poll;
         poll.setInterval(10);
@@ -4314,15 +4314,17 @@ private slots:
                     for (int i = 0; i < tabs->count(); ++i) {
                         tabs->setCurrentIndex(i);
                         captions << tabs->tabText(i);
-                        if (auto *view = qobject_cast<QTextBrowser *>(tabs->currentWidget())) {
-                            pages << view->toPlainText();
-                            if (i == 0) {
-                                startsAtTop = view->verticalScrollBar()->value() == 0;
-                                for (auto block = view->document()->begin(); block.isValid(); block = block.next())
-                                    for (auto it = block.begin(); !it.atEnd(); ++it)
-                                        if (it.fragment().charFormat().isAnchor())
-                                            sourceLinks << it.fragment().charFormat().anchorHref();
+                        if (i == 0) {
+                            sourceLabels.clear();
+                            sourceLinks.clear();
+                            for (auto *label : tabs->currentWidget()->findChildren<QLabel *>())
+                                sourceLabels += label->text() + '\n';
+                            for (auto *button : tabs->currentWidget()->findChildren<QPushButton *>()) {
+                                sourceLabels += button->text() + '\n';
+                                sourceLinks << button->toolTip();
                             }
+                        } else if (auto *view = qobject_cast<QTextBrowser *>(tabs->currentWidget())) {
+                            pages << view->toPlainText();
                         }
                     }
                 }
@@ -4346,23 +4348,30 @@ private slots:
         QVERIFY(seen);
         QCOMPARE(shown, QStringLiteral("版本 V") + version);
         QVERIFY(qtNotice.contains(QString::fromLatin1(qVersion())));
-        QVERIFY(qtNotice.contains("The Qt Company Ltd. and other contributors"));
+        QVERIFY(qtNotice.contains("The Qt Company Ltd."));
         QVERIFY(qtNotice.contains("GNU LGPL v3"));
         QCOMPARE(captions, QStringList({"源代码", "第三方声明", "GPL v3", "LGPL v3"}));
-        QCOMPARE(pages.size(), 4);
-        QVERIFY(startsAtTop);
+        QCOMPARE(pages.size(), 3);
+        QVERIFY(sourceLabels.contains("下载源码"));
+        QVERIFY(!sourceLabels.contains("Download") && !sourceLabels.contains("SHA-256"));
+        QFile manifest(":/legal/SOURCES.md");
+        QVERIFY(manifest.open(QIODevice::ReadOnly));
+        const auto sources = QString::fromUtf8(manifest.readAll());
+        QVERIFY(sources.contains("56001b905601bb90") && sources.contains("c164a0392dc7cab3"));
         for (const QString &module : {QStringLiteral("qtbase"), QStringLiteral("qtserialport")})
             QVERIFY(sourceLinks.contains("https://download.qt.io/archive/qt/6.8/6.8.3/submodules/" + module + "-everywhere-src-6.8.3.tar.xz"));
-        const auto revision = QRegularExpression("Git · ([a-f0-9]{40})").match(pages[0]);
+        const auto revision = QRegularExpression("Git · ([a-f0-9]{40})").match(sources);
         if (revision.hasMatch())
             QVERIFY(sourceLinks.contains("https://github.com/usejuyotemu82-boop/MultiSerial/archive/" + revision.captured(1) + ".tar.gz"));
         else
-            QVERIFY(pages[0].contains("Development build"));
-        QVERIFY(pages[0].contains("Qt Base") && pages[0].contains("Qt Serial Port"));
-        QVERIFY(pages[0].contains("56001b905601bb90") && pages[0].contains("c164a0392dc7cab3"));
-        QVERIFY(pages[1].contains("LGPL-3.0-only") && pages[1].contains("reverse engineer"));
-        QCOMPARE(pages[2].simplified(), readText("LICENSE").simplified());
-        QCOMPARE(pages[3].simplified(), readText("licenses/qtbase/LICENSES/LGPL-3.0-only.txt").simplified());
+            QVERIFY(sourceLabels.contains("开发构建") && sourceLinks.size() == 2);
+        QVERIFY(sourceLabels.contains("Qt Base") && sourceLabels.contains("Qt Serial Port"));
+        QVERIFY(!sourceLabels.contains("56001b905601bb90") && !sourceLabels.contains("c164a0392dc7cab3"));
+        const auto chineseLinks = sourceLinks;
+        QVERIFY(pages[0].contains("LGPL-3.0-only") && pages[0].contains("逆向工程"));
+        QVERIFY(!pages[0].contains("reverse engineer"));
+        QCOMPARE(pages[1].simplified(), readText("LICENSE").simplified());
+        QCOMPARE(pages[2].simplified(), readText("licenses/qtbase/LICENSES/LGPL-3.0-only.txt").simplified());
         const auto language = ms::uiLanguage();
         const auto restoreLanguage = qScopeGuard([language] { ms::setUiLanguage(language); });
         ms::setUiLanguage(ms::UiLanguage::English);
@@ -4376,6 +4385,11 @@ private slots:
         watchdog.stop();
         QCOMPARE(shown, QStringLiteral("Version V") + version);
         QCOMPARE(captions, QStringList({"Source code", "Third-party notices", "GPL v3", "LGPL v3"}));
+        QCOMPARE(pages.size(), 3);
+        QCOMPARE(sourceLinks, chineseLinks);
+        QVERIFY(sourceLabels.contains("Download") && !sourceLabels.contains("下载源码"));
+        QVERIFY(!sourceLabels.contains("SHA-256"));
+        QVERIFY(pages[0].contains("reverse engineer") && !pages[0].contains("逆向工程"));
 
         // The README names the current version once, and no other version.
         const QString readme = readText(QStringLiteral("README.md"));

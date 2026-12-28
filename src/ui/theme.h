@@ -34,7 +34,7 @@ enum class Icon {
     Ports, Plus, Refresh, Close, Plug, Send, Record, Stop, Trash, Settings,
     ChevronDown, Grid, Terminal, Protocol, Check, Info, Pause, Save, Theme,
     Search, ChevronUp, Fullscreen, ExitFullscreen, Palette, Moon, Sun, MoreVertical, Bookmark,
-    Play, Wrap
+    Play, Wrap, Download, External
 };
 enum class IconTone { Muted, Button, OnAccent, Danger, Rail, Success };
 QIcon icon(Icon glyph, IconTone tone = IconTone::Muted);

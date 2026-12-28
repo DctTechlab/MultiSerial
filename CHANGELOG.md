@@ -2,6 +2,9 @@
 
 ## 未发布 · Unreleased
 
+- 源码页按组件提供下载按钮，校验值和替换步骤保留在 `SOURCES.md`。第三方声明跟随界面语言。
+- Added per-component source downloads and localized third-party notices. Checksums and replacement steps remain in `SOURCES.md`.
+
 - “关于”新增 Qt 版权、离线许可证、第三方声明和对应源码入口。
 - Windows 构建附带源码说明。提供 Qt 源码下载校验工具。
 

@@ -24,7 +24,7 @@ endif()
 
 # Every UI source except main.cpp is built once here; the application and the UI tests link it.
 add_library(multi_serial_ui STATIC
-    src/mainwindow.h src/mainwindow.cpp
+    src/mainwindow.h src/mainwindow.cpp src/aboutdialog.cpp
     src/portpanel.h src/portpanel.cpp
     src/portpanelview.cpp
     src/ui/language.h src/ui/languagewidgets.cpp
