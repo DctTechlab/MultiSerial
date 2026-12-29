@@ -14,7 +14,7 @@
 
 公开仓库的 [Windows 工作流](../.github/workflows/windows.yml) 对拉取请求运行编译和测试。推送到 `main` 或手动运行 `main` 时，还会制作安装包，检查安装文件、启动模拟演示并卸载。通过后可在本次 Actions 运行页面下载 `windows-x64`，保留 14 天。这些操作不会创建 Release。
 
-**只有推送新版本标签才会自动公开发布。** 请先把 `CMakeLists.txt` 中的四段版本号和 `README.md` 中的版本一起更新，提交并推送到 `main`。在准备发布的提交上执行以下命令。示例中的版本号请按实际版本替换。
+**只有仓库所有者推送新版本标签才会自动公开发布。** 请先把 `CMakeLists.txt` 中的四段版本号和 `README.md` 中的版本一起更新，提交并推送到 `main`。在准备发布的提交上执行以下命令。示例中的版本号请按实际版本替换。
 
 ```powershell
 git tag v1.0.0.1
@@ -52,7 +52,7 @@ git push origin refs/tags/v1.0.0.1
 
 ## English
 
-The official workflow tests pull requests and packages pushes to `main` without creating a release. To publish, update the version in CMake and the README, push the commit to `main`, then push a new matching tag such as `v1.0.0.1`. Only a new tag push starts automatic publication. The version must be newer than the latest release. The workflow tests the installed app and publishes the unsigned installer and checksum with source links.
+The official workflow tests pull requests and packages pushes to `main` without creating a release. To publish, update the version in CMake and the README, push the commit to `main`, then push a new matching tag such as `v1.0.0.1`. Only a new tag pushed by the repository owner starts automatic publication. The version must be newer than the latest release. The workflow tests the installed app and publishes the unsigned installer and checksum with source links.
 
 For a per-user Windows installer, install Inno Setup 6.7 with Simplified Chinese and run the two commands above in PowerShell 7. Upload the installer and SHA-256 file from `out` together. Keep the name `MultiSerial-win64-Setup.exe` for every stable release so the README download button keeps working. Recalculate the checksum after signing. Test installation, launch, upgrade and removal before publishing.
 

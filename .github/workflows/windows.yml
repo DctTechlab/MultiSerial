@@ -87,10 +87,28 @@ jobs:
           compression-level: 0
           overwrite: true
 
+  verify-download:
+    needs: test
+    if: needs.test.outputs.version != '' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: windows-x64
+      - name: Check the downloadable files without publishing
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha256sum --check --strict MultiSerial-win64-Setup.exe.sha256
+          grep -Fq "/archive/$GITHUB_SHA.tar.gz" release-notes.md
+          grep -Fq "$(sha256sum MultiSerial-win64-Setup.exe | cut -d' ' -f1)" release-notes.md
+
   release:
     needs: test
     if: >-
       github.repository == 'usejuyotemu82-boop/MultiSerial' &&
+      github.actor == github.repository_owner &&
       github.event_name == 'push' && github.event.created == true &&
       github.ref_type == 'tag' && startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest

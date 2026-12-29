@@ -115,9 +115,9 @@ try {
     New-Item -ItemType Directory -Path $stageDir -Force | Out-Null
     $stageExe = Join-Path $stageDir $exeName
     Copy-Item -LiteralPath (Join-Path $buildDir "$Configuration\$exeName") -Destination $stageExe
-    # 串口工具用不到网络、TLS、触摸输入和 GIF/JPEG 图片插件；跳过它们后 Qt6Network.dll 也不会被带入。
+    # 程序使用 PNG/ICO。完整 Qt 套件中的 SVG 插件会额外引入 Qt6Svg.dll。
     & (Join-Path $QtRoot 'bin\windeployqt.exe') "--$($Configuration.ToLowerInvariant())" --no-translations --no-opengl-sw --no-compiler-runtime `
-        --skip-plugin-types 'generic,networkinformation,tls' --exclude-plugins 'qgif,qjpeg' --dir $stageDir $stageExe
+        --skip-plugin-types 'generic,networkinformation,tls,iconengines' --exclude-plugins 'qgif,qjpeg,qsvg,qsvgicon' --dir $stageDir $stageExe
     if ($LASTEXITCODE -ne 0) { throw 'Qt 运行库部署失败。' }
     if ($Configuration -eq 'Release') {
         $redistRoot = Join-Path $vsRoot 'VC\Redist\MSVC'

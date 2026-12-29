@@ -63,7 +63,8 @@ try {
     $name = 'MultiSerial-win64-Setup.exe'
     $setup = Join-Path $out $name
     $sha = (Get-FileHash -LiteralPath $setup -Algorithm SHA256).Hash.ToLowerInvariant()
-    Set-Content -LiteralPath "$setup.sha256" -Value "$sha  $name" -Encoding Ascii
+    # Use LF even on Windows so sha256sum on the release runner reads the exact filename.
+    Set-Content -LiteralPath "$setup.sha256" -Value "$sha  $name`n" -Encoding Ascii -NoNewline
     Write-Output "$setup ($($files.Count) files)"
     Write-Output "SHA256 $sha"
 } finally {
