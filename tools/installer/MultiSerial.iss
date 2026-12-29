@@ -3,7 +3,7 @@
 #endif
 #define AppExe "MultiSerialQt.exe"
 #define AppVer GetFileVersion(Payload + "\" + AppExe)
-#define Repo "https://github.com/usejuyotemu82-boop/MultiSerial"
+#define Repo "https://github.com/DctTechlab/MultiSerial"
 
 [Setup]
 AppId={{57FE7C26-76C7-47E1-8393-466F65905BBE}

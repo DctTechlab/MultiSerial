@@ -75,7 +75,7 @@ try {
     $revision = ''
     if ((Test-Path -LiteralPath (Join-Path $projectDir '.git')) -and (Get-Command git -ErrorAction SilentlyContinue)) {
         $origin = git -C $projectDir remote get-url origin 2>$null
-        if ($LASTEXITCODE -eq 0 -and $origin -match '^(https://github\.com/|git@github\.com:)usejuyotemu82-boop/MultiSerial(\.git)?$') {
+        if ($LASTEXITCODE -eq 0 -and $origin -match '^(https://github\.com/|git@github\.com:)DctTechlab/MultiSerial(\.git)?$') {
             $head = git -C $projectDir rev-parse --verify HEAD
             $published = git -C $projectDir rev-parse --verify refs/remotes/origin/main 2>$null
             $onMain = $head -and $head -eq $published

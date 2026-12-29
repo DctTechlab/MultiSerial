@@ -4401,7 +4401,7 @@ private slots:
             QVERIFY(sourceLinks.contains("https://download.qt.io/archive/qt/6.8/6.8.3/submodules/" + module + "-everywhere-src-6.8.3.tar.xz"));
         const auto revision = QRegularExpression("Git · ([a-f0-9]{40})").match(sources);
         if (revision.hasMatch())
-            QVERIFY(sourceLinks.contains("https://github.com/usejuyotemu82-boop/MultiSerial/archive/" + revision.captured(1) + ".tar.gz"));
+            QVERIFY(sourceLinks.contains("https://github.com/DctTechlab/MultiSerial/archive/" + revision.captured(1) + ".tar.gz"));
         else
             QVERIFY(sourceLabels.contains("开发构建") && sourceLinks.size() == 2);
         QVERIFY(sourceLabels.contains("Qt Base") && sourceLabels.contains("Qt Serial Port"));

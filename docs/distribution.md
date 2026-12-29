@@ -38,7 +38,7 @@ git push origin refs/tags/v1.0.0.1
 
 安装向导默认安装到当前用户的 `%LOCALAPPDATA%\Programs\MultiSerial`，可改目录并选择桌面快捷方式。升级前请退出已安装的程序。发布前测试安装、启动、覆盖升级及卸载。将安装程序和校验文件放入同一份 Release 草稿，按上述清单补上源码链接后再发布。
 
-**保留附件文件名**。每个正式版本都上传 `MultiSerial-win64-Setup.exe` 和 `MultiSerial-win64-Setup.exe.sha256`，版本号写在 Git 标签和程序属性里。发布后用 [README 下载按钮](https://github.com/usejuyotemu82-boop/MultiSerial/releases/latest/download/MultiSerial-win64-Setup.exe) 下载一次，确认 SHA-256 与本次安装包一致。
+**保留附件文件名**。每个正式版本都上传 `MultiSerial-win64-Setup.exe` 和 `MultiSerial-win64-Setup.exe.sha256`，版本号写在 Git 标签和程序属性里。发布后用 [README 下载按钮](https://github.com/DctTechlab/MultiSerial/releases/latest/download/MultiSerial-win64-Setup.exe) 下载一次，确认 SHA-256 与本次安装包一致。
 
 ## 备份 Qt 源码
 

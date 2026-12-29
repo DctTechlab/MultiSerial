@@ -19,7 +19,7 @@ jobs:
       version: ${{ steps.package.outputs.version }}
     env:
       MS_TEST_COM0COM: '0'
-      PACKAGE_WINDOWS: ${{ github.repository == 'usejuyotemu82-boop/MultiSerial' && github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref_type == 'tag') }}
+      PACKAGE_WINDOWS: ${{ github.repository == 'DctTechlab/MultiSerial' && github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref_type == 'tag') }}
     steps:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
         with:
@@ -107,7 +107,7 @@ jobs:
   release:
     needs: test
     if: >-
-      github.repository == 'usejuyotemu82-boop/MultiSerial' &&
+      github.repository == 'DctTechlab/MultiSerial' &&
       github.actor == github.repository_owner &&
       github.event_name == 'push' && github.event.created == true &&
       github.ref_type == 'tag' && startsWith(github.ref, 'refs/tags/v')

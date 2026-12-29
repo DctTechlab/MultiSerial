@@ -2,9 +2,9 @@
 
 [中文](README.md) · English　|　[Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
-[![Download for Windows](docs/images/download-windows-en.svg)](https://github.com/usejuyotemu82-boop/MultiSerial/releases/latest/download/MultiSerial-win64-Setup.exe)
+[![Download for Windows](docs/images/download-windows-en.svg)](https://github.com/DctTechlab/MultiSerial/releases/latest/download/MultiSerial-win64-Setup.exe)
 
-The button downloads the latest stable installer for Windows x64. Qt is included. [Release notes, checksum and source code](https://github.com/usejuyotemu82-boop/MultiSerial/releases/latest)
+The button downloads the latest stable installer for Windows x64. Qt is included. [Release notes, checksum and source code](https://github.com/DctTechlab/MultiSerial/releases/latest)
 
 A Windows serial monitor for debugging several devices at once. Each port has its own worker thread, framing rules and recording file. Insert one timestamped marker across connected ports to compare what each device did around the same event.
 
@@ -15,7 +15,7 @@ A Windows serial monitor for debugging several devices at once. Each port has it
 Install the Visual Studio 2022 Desktop development with C++ workload or equivalent Build Tools, CMake 3.21+ and Qt 6.8.3 for MSVC 2022 x64 with Widgets, Network, SerialPort and Test. Run these commands in PowerShell 7, replacing the Qt path with your installation.
 
 ```powershell
-git clone https://github.com/usejuyotemu82-boop/MultiSerial.git
+git clone https://github.com/DctTechlab/MultiSerial.git
 cd MultiSerial
 .\build.ps1 -QtRoot 'C:\Qt\6.8.3\msvc2022_64'
 .\dist\MultiSerialQt.exe --demo --language en
