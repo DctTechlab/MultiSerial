@@ -78,7 +78,14 @@ try {
         if ($LASTEXITCODE -eq 0 -and $origin -match '^(https://github\.com/|git@github\.com:)usejuyotemu82-boop/MultiSerial(\.git)?$') {
             $head = git -C $projectDir rev-parse --verify HEAD
             $published = git -C $projectDir rev-parse --verify refs/remotes/origin/main 2>$null
-            if ($head -and $head -eq $published) {
+            $onMain = $head -and $head -eq $published
+            # main can advance while a tagged Actions build is queued.
+            if (!$onMain -and $env:GITHUB_ACTIONS -eq 'true' -and $env:GITHUB_REF_TYPE -eq 'tag' -and
+                $head -and $published -and $head -eq $env:GITHUB_SHA) {
+                git -C $projectDir merge-base --is-ancestor $head $published
+                $onMain = $LASTEXITCODE -eq 0
+            }
+            if ($onMain) {
                 $changes = git -C $projectDir status --porcelain
                 if ($LASTEXITCODE -eq 0 -and -not $changes) { $revision = $head }
             }
