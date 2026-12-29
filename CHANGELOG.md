@@ -1,12 +1,16 @@
 # 更新记录 · Changelog
 
-## 未发布 · Unreleased
+## 1.0.0.2
 
-- 每通道接收监视上限从 3,000 行提高到 10,000 行，保留原有字符数限制。更新了中英文界面截图和 MCP 设置指南。
-- Raised the monitor limit from 3,000 to 10,000 lines per channel while keeping the existing character cap. Updated the screenshots and MCP setup guide.
+- 点击顶部工具栏的 **MCP 诊断**，可让 AI 客户端只读查询所选串口的日志，跨通道对照时间、同步标签和异常前后文。[查看连接指南](https://github.com/usejuyotemu82-boop/MultiSerial/blob/v1.0.0.2/docs/mcp.md)
+- 共享默认关闭，每次开启时默认要求访问令牌。可为本次共享关闭认证。HTTP 明文传输日志和令牌，请仅在可信网络中使用。
+- 每通道接收监视上限从 3,000 行提高到 10,000 行，仍受约 200 万字符的限制。MCP 诊断缓存独立保留每通道最近 3,000 条记录，另有字符数限制。
+- 调整了帧解析表格的列宽，英文校验结果可完整显示。更新了中英文界面截图。
 
-- 新增可选的 MCP 局域网只读诊断。通过 HTTP 在可信局域网共享指定通道，支持跨通道检索、异常筛选、同步标签与时间窗口查询。每次共享默认启用访问认证，可手动关闭。
-- Added opt-in, read-only MCP diagnostics over HTTP for selected channels on a trusted subnet, including log search, issue filtering, synchronized markers and event context. Token authentication defaults to on and can be disabled per session.
+- Select **MCP diagnostics** in the toolbar to give an AI client read-only access to selected serial logs. Compare timestamps and shared markers across channels and inspect events around an error.
+- Sharing is off by default. Each session requires a token unless you disable authentication for that session. Use a trusted network because HTTP sends logs and tokens in plain text.
+- The monitor now keeps up to 10,000 lines per channel, up from 3,000, with the existing cap of about two million characters. The separate MCP buffer holds up to 3,000 events per channel and has its own character limit.
+- Adjusted the Frame Inspector columns to show English check results in full. Updated screenshots in both languages.
 
 ## 1.0.0.1
 

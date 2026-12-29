@@ -10,8 +10,6 @@ A Windows serial monitor for debugging several devices at once. Each port has it
 
 ![Three simulated ports in the receive monitor, with MCP diagnostics next to Mark logs](docs/images/monitor-en.png)
 
-These screenshots show the development build on `main`. The V1.0.0.1 installer does not include MCP diagnostics. Build from source below to try it.
-
 ## Build and try the demo
 
 Install the Visual Studio 2022 Desktop development with C++ workload or equivalent Build Tools, CMake 3.21+ and Qt 6.8.3 for MSVC 2022 x64 with Widgets, Network, SerialPort and Test. Run these commands in PowerShell 7, replacing the Qt path with your installation.
@@ -25,13 +23,13 @@ cd MultiSerial
 
 The demo simulates three ports without opening a physical device. Press **Ctrl+M** to mark an event or **Ctrl+Shift+M** to add a marker with a note. Switch between ports with **Ctrl+1** and **Ctrl+2**, then search for `MARK` with **Ctrl+F** to find that event in each log.
 
-In development builds, select **MCP diagnostics** next to **Mark logs** in the top toolbar. Share selected channels with a read-only MCP client on the same subnet over HTTP. Sharing is off by default. Each session requires a token unless you turn off authentication for that session. Use a trusted network because tokens and logs travel in plain text. See the [LAN setup guide (Chinese)](docs/mcp.md).
+Select **MCP diagnostics** next to **Mark logs** in the top toolbar. Share selected channels with a read-only MCP client on the same subnet over HTTP. Sharing is off by default. Each session requires a token unless you turn off authentication for that session. Use a trusted network because tokens and logs travel in plain text. See the [LAN setup guide (Chinese)](docs/mcp.md).
 
 For hardware, run `.\dist\MultiSerialQt.exe --language en`, add a channel, choose the port and baud rate, and connect. The app starts with no connections. Press **F2** to give each device a temporary name.
 
 ## Inspect traffic
 
-The development build keeps up to 10,000 lines per channel, with a separate cap of about two million characters. Use **Text log** to keep writing to a file as older lines leave the monitor.
+The monitor keeps up to 10,000 lines per channel, with a separate cap of about two million characters. Use **Text log** to keep writing to a file as older lines leave the monitor.
 
 - Read UTF-8 logs or HEX bytes. Use **F11** to focus on one channel while the others keep receiving.
 - Search with **Ctrl+F** and jump with **F3** or **Shift+F3**. In matching-lines mode, `timeout,error` matches either term.
