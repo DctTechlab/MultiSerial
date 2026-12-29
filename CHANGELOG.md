@@ -1,5 +1,13 @@
 # 更新记录 · Changelog
 
+## 1.0.0.3
+
+- “关于”窗口、安装程序和使用文档中的链接已更新，直接指向 [DctTechlab/MultiSerial](https://github.com/DctTechlab/MultiSerial)。构建和自动发布配置也已同步更新。
+- 串口收发、日志和 MCP 诊断功能保持不变。
+
+- Links in the About dialog, installer and documentation now point directly to [DctTechlab/MultiSerial](https://github.com/DctTechlab/MultiSerial). The build and release workflows use the new repository address as well.
+- Serial communication, logging and MCP diagnostics are unchanged.
+
 ## 1.0.0.2
 
 - 点击顶部工具栏的 **MCP 诊断**，可让 AI 客户端只读查询所选串口的日志，跨通道对照时间、同步标签和异常前后文。[查看连接指南](https://github.com/DctTechlab/MultiSerial/blob/v1.0.0.2/docs/mcp.md)
