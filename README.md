@@ -4,7 +4,7 @@
 
 [![下载 Windows 安装版](docs/images/download-windows.svg)](https://github.com/usejuyotemu82-boop/MultiSerial/releases/latest/download/MultiSerial-win64-Setup.exe)
 
-**MultiSerial V1.0.0.0** · Windows x64 · 已包含 Qt 运行库。下载后双击安装，从开始菜单打开 MultiSerial。[更新说明、校验值与对应源码](https://github.com/usejuyotemu82-boop/MultiSerial/releases/latest)
+**MultiSerial V1.0.0.1** · Windows x64 · 已包含 Qt 运行库。下载后双击安装，从开始菜单打开 MultiSerial。[更新说明、校验值与对应源码](https://github.com/usejuyotemu82-boop/MultiSerial/releases/latest)
 
 MultiSerial 是用 C++17 和 Qt 6 开发的多串口调试工具。你可以同时监看多台设备，在同一时刻给各路日志打标签，再从日志定位到需要分析的报文。每个串口有独立的收发线程、拆包规则和录制文件。
 

@@ -50,12 +50,19 @@ if (Test-Path "$app\MultiSerialQt.exe") { throw 'Uninstall failed' }
 Write-Output 'Installed files, demo launch and uninstall verified.'
 
 $sources = Get-Content -LiteralPath dist\SOURCES.md -Raw -Encoding UTF8
+$version = (Get-Item -LiteralPath dist\MultiSerialQt.exe).VersionInfo.ProductVersion
+$changelog = Get-Content -LiteralPath CHANGELOG.md -Raw -Encoding UTF8
+$section = $changelog.Replace("`r`n", "`n") -split '(?m)^## ' |
+    Where-Object { $_.StartsWith("$version`n") } | Select-Object -First 1
+$changes = if ($section) { "## 更新内容 · What's new`n`n" + $section.Substring($version.Length).Trim() }
 @"
+$changes
+
 ## Windows x64
 
-下载 **$name**，双击安装。可选择简体中文或英文，安装后从开始菜单启动 MultiSerial。
+升级前请保存日志并退出旧版。下载 **$name**，双击安装。可选择简体中文或英文，安装后从开始菜单启动 MultiSerial。
 
-Run **$name** to install MultiSerial. Choose Chinese or English during setup.
+Before upgrading, save your logs and close MultiSerial. Run **$name** and choose Chinese or English during setup.
 
 安装包未签名。The installer is unsigned.
 
