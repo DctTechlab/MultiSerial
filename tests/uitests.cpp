@@ -574,6 +574,13 @@ private slots:
         QVERIFY(chooseLanguage(QStringLiteral("English")));
         QTRY_COMPARE(ms::uiLanguage(), ms::UiLanguage::English);
         QTRY_COMPARE(language->text(), QStringLiteral("English"));
+        auto *options = window.findChild<QPushButton *>("markMenuButton");
+        QVERIFY(options && options->menu());
+        QCOMPARE(options->accessibleName(), QStringLiteral("Marker options"));
+        const auto markerActions = options->menu()->actions();
+        QCOMPARE(markerActions.size(), 2);
+        QCOMPARE(markerActions[0]->text(), QStringLiteral("Quick mark"));
+        QCOMPARE(markerActions[1]->text(), QStringLiteral("Mark logs with a note…"));
         QTRY_COMPARE(tabs->tabText(0), QStringLiteral("Monitor"));
         QVERIFY(counter->text().contains(QStringLiteral("Frames 17")));
         QCOMPARE(stack->currentWidget(), static_cast<QWidget *>(panel));
@@ -594,6 +601,9 @@ private slots:
         QCOMPARE(newTabs->tabText(0), QStringLiteral("Monitor"));
         QVERIFY(chooseLanguage(QStringLiteral("中文")));
         QTRY_COMPARE(tabs->tabText(0), QStringLiteral("接收监视"));
+        QCOMPARE(options->accessibleName(), QStringLiteral("打标签选项"));
+        QCOMPARE(markerActions[0]->text(), QStringLiteral("快速打标签"));
+        QCOMPARE(markerActions[1]->text(), QStringLiteral("带备注打标签…"));
         QCOMPARE(newTabs->tabText(0), QStringLiteral("接收监视"));
         QVERIFY(counter->text().contains(QStringLiteral("帧 17")));
         QCOMPARE(send->text(), userText);
@@ -2291,6 +2301,12 @@ private slots:
         MainWindow window;
         window.show();
         auto *mark = window.findChild<QPushButton *>("markChannelsButton");
+        auto *options = window.findChild<QPushButton *>("markMenuButton");
+        auto *quick = window.findChild<QAction *>("quickMarkAction");
+        auto *note = window.findChild<QAction *>("markWithNoteAction");
+        QVERIFY(options && options->menu() && quick && note);
+        QCOMPARE(options->menu()->actions(), QList<QAction *>({quick, note}));
+        QVERIFY(!options->isEnabled() && !quick->isEnabled() && !note->isEnabled());
         auto *add = window.findChild<QPushButton *>("primary");
         auto *stack = window.findChild<QStackedWidget *>("workspaceStack");
         auto *list = window.findChild<QListWidget *>("channelList");
@@ -2309,6 +2325,7 @@ private slots:
             timer->setInterval(600000); // Keep the channel open and its counters stable.
         }
         QTRY_VERIFY(mark->isEnabled());
+        QVERIFY(options->isEnabled() && quick->isEnabled() && note->isEnabled());
         auto *firstView = first->findChild<QPlainTextEdit *>("receiveView");
         auto *secondView = second->findChild<QPlainTextEdit *>("receiveView");
         auto *closedView = closed->findChild<QPlainTextEdit *>("receiveView");
@@ -2356,9 +2373,15 @@ private slots:
         const QString content = QString::fromUtf8(file.readAll());
         QCOMPARE(content.count(firstMarker), 1);
         QCOMPARE(content.count(next.first()), 1);
+        options->menu()->popup(options->mapToGlobal(QPoint(0, options->height())));
+        options->menu()->setActiveAction(quick);
+        QTest::keyClick(options->menu(), Qt::Key_Return);
+        QCOMPARE(firstView->toPlainText().count(QStringLiteral("MARK #3")), 1);
+        QCOMPARE(secondView->toPlainText().count(QStringLiteral("MARK #3")), 1);
         first->disconnectPort();
         second->disconnectPort();
         QTRY_VERIFY(!mark->isEnabled());
+        QVERIFY(!options->isEnabled() && !quick->isEnabled() && !note->isEnabled());
     }
 
     void sharedMarkerNoteIsLiteralAndCancelSkipsInsertion() {
@@ -2369,7 +2392,7 @@ private slots:
         QVERIFY(note && note->isEnabled());
         QCOMPARE(panels.size(), 3);
         const QString text = QStringLiteral("电源 <复测> & 50%");
-        const auto enterNote = [&](bool accept) {
+        const auto enterNote = [&](bool accept, bool viaShortcut) {
             bool handled = false;
             QTimer::singleShot(0, &window, [&] {
                 auto *dialog = qobject_cast<QInputDialog *>(QApplication::activeModalWidget());
@@ -2381,20 +2404,33 @@ private slots:
                     unexpected->reject();
                 }
             });
-            note->trigger();
+            if (viaShortcut)
+                QTest::keyClick(&window, Qt::Key_M, Qt::ControlModifier | Qt::ShiftModifier);
+            else
+                note->trigger();
             QCoreApplication::processEvents();
             return handled;
         };
-        QVERIFY(enterNote(false));
-        QVERIFY(enterNote(true));
+        QVERIFY(enterNote(false, false));
+        window.setChannelFullscreen(true);
+        window.activateWindow();
+        QTRY_VERIFY(window.isActiveWindow());
+        auto *mark = window.findChild<QPushButton *>("markChannelsButton");
+        QVERIFY(mark && !mark->isVisible());
+        QVERIFY(enterNote(true, true));
+        // The offscreen platform does not restore activation after the modal dialog.
+        window.activateWindow();
+        QTRY_VERIFY(window.isActiveWindow());
+        QTest::keyClick(&window, Qt::Key_M, Qt::ControlModifier);
         const QString suffix = QStringLiteral("MARK #1  ") + text;
         QStringList shared;
         for (auto *panel : panels) {
             auto *view = panel->findChild<QPlainTextEdit *>("receiveView");
             QVERIFY(view);
             const QStringList entries = view->toPlainText().split('\n').filter(QStringLiteral("MARK #"));
-            QCOMPARE(entries.size(), 1);
+            QCOMPARE(entries.size(), 2);
             QVERIFY(entries.first().endsWith(suffix));
+            QVERIFY(entries.last().endsWith(QStringLiteral("MARK #2")));
             if (shared.isEmpty()) shared = entries;
             QCOMPARE(entries, shared);
         }
@@ -2946,7 +2982,7 @@ private slots:
         QVERIFY(remove && usable(remove));
         int previousRight = -1;
         QVERIFY(!commandBar->findChild<QPushButton *>("exportChannelLogButton"));
-        for (const char *name : {"primary", "refreshPortsButton", "disconnectAllButton", "markChannelsButton", "paletteButton",
+        for (const char *name : {"primary", "refreshPortsButton", "disconnectAllButton", "markChannelsButton", "markMenuButton", "paletteButton",
                                  "themeToggleButton", "languageButton", "moreMenuButton"}) {
             auto *action = commandBar->findChild<QPushButton *>(name);
             QVERIFY2(action && usable(action), name);
@@ -4296,7 +4332,7 @@ private slots:
         auto *more = window.findChild<QPushButton *>("moreMenuButton");
         auto *about = window.findChild<QAction *>("aboutAction");
         QVERIFY(more && more->menu() && about);
-        QVERIFY(more->menu()->actions().contains(about));
+        QCOMPARE(more->menu()->actions(), QList<QAction *>{about});
         QString shown, qtNotice;
         QStringList captions, pages, sourceLinks;
         QString sourceLabels;

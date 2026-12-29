@@ -21,7 +21,7 @@ cd MultiSerial
 .\dist\MultiSerialQt.exe --demo --language en
 ```
 
-The demo simulates three ports without opening a physical device. Press **Ctrl+M** to mark an event. Switch between ports with **Ctrl+1** and **Ctrl+2**, then search for `MARK` with **Ctrl+F** to find that event in each log.
+The demo simulates three ports without opening a physical device. Press **Ctrl+M** to mark an event or **Ctrl+Shift+M** to add a marker with a note. Switch between ports with **Ctrl+1** and **Ctrl+2**, then search for `MARK` with **Ctrl+F** to find that event in each log.
 
 For hardware, run `.\dist\MultiSerialQt.exe --language en`, add a channel, choose the port and baud rate, and connect. The app starts with no connections. Press **F2** to give each device a temporary name.
 

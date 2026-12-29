@@ -505,6 +505,13 @@ void applyTheme(QApplication &app, Theme theme) {
         QFrame#workspaceCommandBar QPushButton:pressed { padding: 4px 8px 2px 10px; }
         QFrame#workspaceCommandBar QPushButton[utility="true"] { padding: 0; border-radius: 4px; }
         QFrame#workspaceCommandBar QPushButton[utility="true"]:pressed { padding: 1px 0 0 1px; }
+        QFrame#workspaceCommandBar QPushButton#markChannelsButton {
+            padding-right: 3px; border-top-right-radius: 0; border-bottom-right-radius: 0;
+        }
+        QFrame#workspaceCommandBar QPushButton#markChannelsButton:pressed { padding-right: 2px; }
+        QFrame#workspaceCommandBar QPushButton#markMenuButton {
+            border-top-left-radius: 0; border-bottom-left-radius: 0;
+        }
         QPushButton[utility="true"]::menu-indicator { width: 0; height: 0; image: none; }
         QFrame#workspaceCommandBar QPushButton#languageButton { padding: 0 17px 0 3px; }
         QPushButton#languageButton::menu-indicator {

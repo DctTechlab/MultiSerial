@@ -38,6 +38,7 @@ private:
     void applyInitialSize();
     void fitSidebar(int windowWidth);
     QWidget *buildCommandBar();
+    void buildMarkerActions(QHBoxLayout *layout);
     void buildUtilityActions(QHBoxLayout *layout);
     void syncLanguageMenu();
     QWidget *buildSidebar();
@@ -67,7 +68,8 @@ private:
     QLabel *m_summary;
     QPushButton *m_addChannel = nullptr;
     QPushButton *m_disconnectAll;
-    QPushButton *m_markChannels = nullptr;
+    QWidget *m_markerButtons = nullptr;
+    QAction *m_quickMark = nullptr;
     QAction *m_markWithNote = nullptr;
     QPushButton *m_removeChannel;
     QPushButton *m_themeButton = nullptr;

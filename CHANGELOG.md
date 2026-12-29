@@ -2,6 +2,9 @@
 
 ## 未发布 · Unreleased
 
+- “带备注打标签…”移到顶部“打标签”下拉菜单。按 Ctrl+M 快速打标签，按 Ctrl+Shift+M 输入备注。两个快捷键在全屏下都可用。
+- Moved “Mark logs with a note…” to the Mark logs dropdown. Ctrl+M adds a quick marker and Ctrl+Shift+M opens the note dialog. Both shortcuts work in full screen.
+
 - 源码页按组件提供下载按钮，校验值和替换步骤保留在 `SOURCES.md`。第三方声明跟随界面语言。
 - Added per-component source downloads and localized third-party notices. Checksums and replacement steps remain in `SOURCES.md`.
 

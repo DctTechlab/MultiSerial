@@ -344,10 +344,11 @@ QWidget *MainWindow::buildCommandBar() {
     refresh->setToolTip(ms::localized("重新读取串口列表；插拔设备或打开串口下拉框时也会自动更新", "Refresh available ports. The list also updates when a device changes or the port list opens."));
     m_disconnectAll = action(ui::Icon::Close, ms::localized("全部断开", "Disconnect all"), "disconnectAllButton");
     m_disconnectAll->setToolTip(ms::localized("断开所有已连接的通道", "Disconnect all open channels"));
-    m_markChannels = action(ui::Icon::Bookmark, ms::localized("打标签", "Mark logs"), "markChannelsButton");
-    m_markChannels->setToolTip(ms::localized("给所有已连接通道的日志打同一个标签（Ctrl+M）",
-                                             "Mark all connected channel logs at the same time (Ctrl+M)"));
-    connect(m_markChannels, &QPushButton::clicked, this, [this] { markConnectedChannels(); });
+    auto *divider = new QFrame;
+    divider->setObjectName("commandDivider");
+    divider->setFixedSize(1, 17);
+    layout->addWidget(divider, 0, Qt::AlignVCenter);
+    buildMarkerActions(layout);
     layout->addStretch();
     buildUtilityActions(layout);
 
@@ -358,6 +359,49 @@ QWidget *MainWindow::buildCommandBar() {
     });
     connect(m_disconnectAll, &QPushButton::clicked, this, [this] { for (auto *p : m_channels) p->disconnectPort(); });
     return bar;
+}
+
+void MainWindow::buildMarkerActions(QHBoxLayout *layout) {
+    m_markerButtons = new QWidget;
+    auto *buttons = new QHBoxLayout(m_markerButtons);
+    buttons->setContentsMargins(0, 0, 0, 0);
+    buttons->setSpacing(0);
+    layout->addWidget(m_markerButtons);
+
+    auto *mark = new QPushButton(ui::icon(ui::Icon::Bookmark, ui::IconTone::Muted), ms::localized("打标签", "Mark logs"));
+    mark->setObjectName("markChannelsButton");
+    mark->setProperty("role", "quiet");
+    mark->setToolTip(ms::localized("给所有已连接通道的日志打同一个标签（Ctrl+M）",
+                                   "Mark all connected channel logs at the same time (Ctrl+M)"));
+    buttons->addWidget(mark);
+
+    auto *options = new QPushButton(ui::icon(ui::Icon::ChevronDown, ui::IconTone::Muted), QString());
+    options->setObjectName("markMenuButton");
+    options->setProperty("role", "quiet");
+    options->setProperty("utility", true);
+    options->setFixedSize(24, 29);
+    options->setAccessibleName(ms::localized("打标签选项", "Marker options"));
+    options->setToolTip(options->accessibleName());
+    buttons->addWidget(options);
+    auto *menu = new QMenu(options);
+    options->setMenu(menu);
+
+    const auto addMarker = [this, menu](const char *id, const QString &caption, const QKeySequence &shortcut) {
+        auto *entry = menu->addAction(caption);
+        entry->setObjectName(id);
+        entry->setProperty("uiCaption", true);
+        entry->setShortcut(shortcut);
+        entry->setAutoRepeat(false);
+        addAction(entry); // Keep shortcuts active when full screen hides the toolbar.
+        return entry;
+    };
+    m_quickMark = addMarker("quickMarkAction", ms::localized("快速打标签", "Quick mark"),
+                            QKeySequence(Qt::CTRL | Qt::Key_M));
+    m_markWithNote = addMarker("markWithNoteAction", ms::localized("带备注打标签…", "Mark logs with a note…"),
+                               QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_M));
+    connect(mark, &QPushButton::clicked, m_quickMark, &QAction::trigger);
+    connect(m_quickMark, &QAction::triggered, this, [this] { markConnectedChannels(); });
+    connect(m_markWithNote, &QAction::triggered, this, &MainWindow::promptForMarkerNote);
 }
 
 void MainWindow::buildUtilityActions(QHBoxLayout *layout) {
@@ -411,11 +455,6 @@ void MainWindow::buildUtilityActions(QHBoxLayout *layout) {
     syncLanguageMenu();
 
     auto *more = menuFor(tool("moreMenuButton", ui::Icon::MoreVertical, ms::localized("更多", "More")));
-    m_markWithNote = more->addAction(ui::icon(ui::Icon::Bookmark), ms::localized("带备注打标签…", "Mark logs with a note…"));
-    m_markWithNote->setObjectName("markWithNoteAction");
-    m_markWithNote->setProperty("uiCaption", true);
-    connect(m_markWithNote, &QAction::triggered, this, &MainWindow::promptForMarkerNote);
-    more->addSeparator();
     auto *about = more->addAction(ui::icon(ui::Icon::Info), ms::localized("关于", "About"));
     about->setObjectName("aboutAction");
     about->setProperty("uiCaption", true);
@@ -610,9 +649,6 @@ void MainWindow::setupShortcuts() {
     addShortcut->setObjectName("addChannelShortcut");
     addShortcut->setAutoRepeat(false);
     connect(addShortcut, &QShortcut::activated, m_addChannel, &QPushButton::click);
-    auto *markShortcut = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_M), this);
-    markShortcut->setAutoRepeat(false);
-    connect(markShortcut, &QShortcut::activated, this, [this] { markConnectedChannels(); });
     auto *fullscreenShortcut = new QShortcut(this);
     fullscreenShortcut->setKeys({QKeySequence(Qt::Key_F11), QKeySequence(QStringLiteral("Ctrl+Shift+L"))});
     fullscreenShortcut->setAutoRepeat(false);
@@ -794,7 +830,8 @@ void MainWindow::updateChannels() {
     }
     m_summary->setText(ms::localized("%1 个通道   %2 已连接", "Channels: %1   Connected: %2").arg(m_channels.size()).arg(connected));
     m_disconnectAll->setEnabled(connected > 0);
-    m_markChannels->setEnabled(connected > 0);
+    m_markerButtons->setEnabled(connected > 0);
+    m_quickMark->setEnabled(connected > 0);
     m_markWithNote->setEnabled(connected > 0);
     m_alertChannel = alertChannel;
     PortPanel *visibleAlert = m_fullscreenChannel ? m_fullscreenChannel.data() : alertChannel;
