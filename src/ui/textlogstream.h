@@ -10,6 +10,7 @@ public:
     // A line without a line break is cut into segments of this size, which
     // bounds the cost of laying out, highlighting and searching one block.
     static constexpr qsizetype MaxLineCharacters = 4096;
+    static constexpr int MaxDisplayBlocks = 10'000;
     // Upper bound for the text a view keeps, in addition to its block limit.
     static constexpr qsizetype MaxRetainedCharacters = 2 * 1024 * 1024;
 

@@ -38,6 +38,9 @@ public:
     explicit PortPanel(int number, QWidget *parent = nullptr);
     ~PortPanel() override;
     bool isOpen() const;
+    int channelId() const { return m_number; }
+    QString retainedLog() const;
+    quint64 invalidFrames() const { return m_invalid; }
     QString portName() const;
     QString portAlias() const { return m_currentAlias; }
     QString portTitle() const;
@@ -92,6 +95,11 @@ public:
     // Below this panel width the settings open over the log instead of beside it.
     static constexpr int DockedInspectorMinWidth = 870;
 signals:
+    void diagnosticBatch(const ms::ReceiveBatch &batch, qint64 timeMs, bool hex);
+    void diagnosticEntry(const QString &text);
+    void diagnosticReset();
+    void diagnosticClear();
+    void diagnosticPortChanged();
     void stateChanged();
     void fullscreenRequested(bool enabled);
     void noticeChanged(const QString &text, bool error);

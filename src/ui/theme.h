@@ -34,9 +34,9 @@ enum class Icon {
     Ports, Plus, Refresh, Close, Plug, Send, Record, Stop, Trash, Settings,
     ChevronDown, Grid, Terminal, Protocol, Check, Info, Pause, Save, Theme,
     Search, ChevronUp, Fullscreen, ExitFullscreen, Palette, Moon, Sun, MoreVertical, Bookmark,
-    Play, Wrap, Download, External
+    Play, Wrap, Download, External, Network
 };
-enum class IconTone { Muted, Button, OnAccent, Danger, Rail, Success };
+enum class IconTone { Muted, Button, OnAccent, Danger, Rail, Success, Accent, Warning };
 QIcon icon(Icon glyph, IconTone tone = IconTone::Muted);
 void applyTheme(QApplication &app, Theme theme = Theme::Light);
 void applyAccent(QApplication &app, Accent accent);

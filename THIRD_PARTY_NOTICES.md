@@ -4,7 +4,7 @@ Qt © The Qt Company Ltd. 及其他贡献者。
 
 MultiSerial 使用 Qt 开源版，按 GNU LGPL 第 3 版动态链接 Qt 库和插件。你可以修改、替换这些库，运行使用兼容修改版的程序，并为调试这些修改进行逆向工程。MultiSerial 原创代码按 GNU GPL 第 3 版发布。
 
-官方 Windows x64 构建使用未修改的 Qt 6.8.3，包括 Qt Base（Core、Gui、Widgets、qwindows、qmodernwindowsstyle、qico）和 Qt Serial Port。Qt Test 仅用于测试。Qt 内的第三方组件保留各自的许可条款。随附的上游许可材料和软件物料清单也涵盖未部署的组件。
+官方 Windows x64 构建使用未修改的 Qt 6.8.3，包括 Qt Base（Core、Gui、Widgets、Network、qwindows、qmodernwindowsstyle、qico）和 Qt Serial Port。Qt Test 仅用于测试。Qt 内的第三方组件保留各自的许可条款。随附的上游许可材料和软件物料清单也涵盖未部署的组件。
 
 ## Microsoft
 
@@ -30,7 +30,7 @@ Qt © The Qt Company Ltd. and other contributors.
 
 MultiSerial uses the open-source edition of Qt under the GNU Lesser General Public License version 3. You may modify and replace the Qt libraries, run the application with compatible modified libraries and reverse engineer it to debug those changes. The original MultiSerial code is licensed under GPL-3.0-only.
 
-The Windows x64 reference build uses unmodified Qt 6.8.3, including Qt Base (Core, Gui, Widgets, qwindows, qmodernwindowsstyle and qico) and Qt Serial Port. Qt Test is used for tests only. Additional third-party works in Qt retain their own terms. The upstream attribution materials and software bills of materials cover more than the deployed subset.
+The Windows x64 reference build uses unmodified Qt 6.8.3, including Qt Base (Core, Gui, Widgets, Network, qwindows, qmodernwindowsstyle and qico) and Qt Serial Port. Qt Test is used for tests only. Additional third-party works in Qt retain their own terms. The upstream attribution materials and software bills of materials cover more than the deployed subset.
 
 ## Microsoft
 

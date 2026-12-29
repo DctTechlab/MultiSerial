@@ -13,6 +13,7 @@ if (-not (Test-Path -LiteralPath $IsccPath -PathType Leaf)) {
 # Only ship files from the reference Windows x64 build. Ignore unrelated files in dist.
 $files = @(
     'MultiSerialQt.exe', 'Qt6Core.dll', 'Qt6Gui.dll', 'Qt6SerialPort.dll', 'Qt6Widgets.dll',
+    'Qt6Network.dll',
     'imageformats\qico.dll', 'platforms\qwindows.dll', 'styles\qmodernwindowsstyle.dll',
     'D3Dcompiler_47.dll', 'msvcp140.dll', 'msvcp140_1.dll', 'msvcp140_2.dll',
     'msvcp140_atomic_wait.dll', 'msvcp140_codecvt_ids.dll', 'vcruntime140.dll',

@@ -15,6 +15,7 @@ class QTimer;
 class QShowEvent;
 class QWidget;
 class PortPanel;
+namespace mcp { class Server; }
 
 class MainWindow : public QMainWindow {
     Q_OBJECT
@@ -39,6 +40,7 @@ private:
     void fitSidebar(int windowWidth);
     QWidget *buildCommandBar();
     void buildMarkerActions(QHBoxLayout *layout);
+    void buildDiagnosticsButton(QHBoxLayout *layout);
     void buildUtilityActions(QHBoxLayout *layout);
     void syncLanguageMenu();
     QWidget *buildSidebar();
@@ -50,6 +52,8 @@ private:
     void setupShortcuts();
     void setupTimers();
     void showAbout();
+    void showDiagnostics();
+    mcp::Server *m_diagnostics = nullptr;
     void markConnectedChannels(const QString &note = {});
     void promptForMarkerNote();
     void syncTheme();

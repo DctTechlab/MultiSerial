@@ -1,5 +1,13 @@
 # 更新记录 · Changelog
 
+## 未发布 · Unreleased
+
+- 每通道接收监视上限从 3,000 行提高到 10,000 行，保留原有字符数限制。更新了中英文界面截图和 MCP 设置指南。
+- Raised the monitor limit from 3,000 to 10,000 lines per channel while keeping the existing character cap. Updated the screenshots and MCP setup guide.
+
+- 新增可选的 MCP 局域网只读诊断。通过 HTTP 在可信局域网共享指定通道，支持跨通道检索、异常筛选、同步标签与时间窗口查询。每次共享默认启用访问认证，可手动关闭。
+- Added opt-in, read-only MCP diagnostics over HTTP for selected channels on a trusted subnet, including log search, issue filtering, synchronized markers and event context. Token authentication defaults to on and can be disabled per session.
+
 ## 1.0.0.1
 
 - “带备注打标签…”从“更多”移到了顶部“打标签”按钮右侧的下拉菜单。

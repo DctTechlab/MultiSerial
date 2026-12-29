@@ -241,6 +241,7 @@ PortPanel::PortPanel(int number, QWidget *parent)
         resetReceiveText();
         // The file follows the display format; the new format starts a new line.
         m_textLog->breakReceived();
+        emit diagnosticReset();
     });
     connect(m_pause, &QPushButton::toggled, this, [this](bool paused) {
         // While paused the button offers to resume.
@@ -301,6 +302,7 @@ PortPanel::PortPanel(int number, QWidget *parent)
     updateFieldControls();
     refreshPorts();
     updateStatus(false);
+    updateTextLogLabels();
     refreshTheme();
 }
 
@@ -311,6 +313,7 @@ PortPanel::~PortPanel() {
 }
 
 bool PortPanel::isOpen() const { return m_demo ? m_demoTimer->isActive() : m_channel->isOpen(); }
+QString PortPanel::retainedLog() const { return m_receive->toPlainText(); }
 QString PortPanel::portName() const { return m_port->currentText().trimmed(); }
 QString PortPanel::portTitle() const {
     return m_currentAlias.isEmpty() ? portName() : QStringLiteral("%1 · %2").arg(m_currentAlias, portName());
@@ -633,8 +636,9 @@ void PortPanel::updateTextLogLabels() {
     m_textLogButton->setAccessibleName(active ? ms::localized("停止持续写入文本日志", "Stop continuous text logging")
         : ms::localized("持续写入文本日志", "Continuously write a text log"));
     m_textLogButton->setToolTip(active ? ms::localized("停止写入文本日志：%1", "Stop writing the text log: %1").arg(m_textLog->path())
-        : ms::localized("把带时间和收发标记的文本日志持续写入文件（UTF-8，追加）；不受 3000 行显示上限、暂停和清屏影响。",
-                        "Append timestamped RX/TX entries to a UTF-8 text file. Logging continues when the view is paused, cleared, or reaches its 3,000-line limit."));
+        : ms::localized("将带时间和收发标记的文本追加到 UTF-8 文件。写入不受 %1 行显示上限、暂停和清屏影响。",
+                        "Append timestamped RX/TX entries to a UTF-8 file. Logging continues when the view is paused, cleared, or reaches its %1-line limit.")
+              .arg(ui::TextLogStream::MaxDisplayBlocks));
 }
 
 void PortPanel::setLogFocus(bool enabled) {
@@ -733,6 +737,7 @@ void PortPanel::updatePortSelection() {
     const QString selectedPort = portName();
     m_channelFullscreen->setEnabled(m_logFocus || !selectedPort.isEmpty());
     if (selectedPort.compare(m_selectedPortName, Qt::CaseInsensitive) != 0) {
+        emit diagnosticPortChanged();
         clearAlert(ms::localized("已切换串口。", "Port changed."));
     }
     m_selectedPortName = selectedPort;
@@ -877,6 +882,7 @@ void PortPanel::stopActivities() {
 }
 
 void PortPanel::updateStatus(bool opened) {
+    emit diagnosticReset();
     m_connecting = false;
     m_receive->setProperty("channelOpen", opened);
     m_receive->viewport()->update();
@@ -991,7 +997,10 @@ void PortPanel::appendLogEntry(const QString &text, const QTextCharFormat &forma
     insertLogText(text, true, format);
     m_textStream.interrupt();
     m_newTextEntry = true;
-    if (toTextLog) m_textLog->appendEntry(text);
+    if (toTextLog) {
+        m_textLog->appendEntry(text);
+        emit diagnosticEntry(text);
+    }
 }
 
 void PortPanel::appendBatch(const ms::ReceiveBatch &batch) {
@@ -1006,6 +1015,7 @@ void PortPanel::appendBatch(const ms::ReceiveBatch &batch) {
                                                      : QDateTime::currentDateTime();
     const QString time = arrived.toString("HH:mm:ss.zzz");
     const bool hex = m_display->currentIndex() == 0;
+    emit diagnosticBatch(batch, arrived.toMSecsSinceEpoch(), hex);
     if (m_textLog->isActive()) {
         // The file gets the whole batch, independent of pause and of the
         // amount the view renders.
@@ -1431,6 +1441,7 @@ void PortPanel::stopTextLog(const QString &notice) {
 }
 
 void PortPanel::clearLog() {
+    emit diagnosticClear();
     m_receive->clear();
     resetReceiveText();
     setNotice(ms::localized("日志已清屏，收发计数与解析帧保留。", "Log cleared. Counters and parsed frames retained."));

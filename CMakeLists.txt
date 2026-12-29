@@ -5,7 +5,7 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
-find_package(Qt6 6.5 REQUIRED COMPONENTS Widgets SerialPort)
+find_package(Qt6 6.5 REQUIRED COMPONENTS Widgets SerialPort Network)
 
 add_library(multi_serial_core
     src/core/serialtypes.h
@@ -25,6 +25,8 @@ endif()
 # Every UI source except main.cpp is built once here; the application and the UI tests link it.
 add_library(multi_serial_ui STATIC
     src/mainwindow.h src/mainwindow.cpp src/aboutdialog.cpp
+    src/mcp/diagnostics.h src/mcp/diagnostics.cpp
+    src/mcp/server.h src/mcp/server.cpp src/mcp/dialog.cpp
     src/portpanel.h src/portpanel.cpp
     src/portpanelview.cpp
     src/ui/language.h src/ui/languagewidgets.cpp
@@ -37,7 +39,7 @@ add_library(multi_serial_ui STATIC
     src/ui/textlogstream.h src/ui/textlogstream.cpp
     src/ui/textlogfile.h src/ui/textlogfile.cpp
 )
-target_link_libraries(multi_serial_ui PUBLIC multi_serial_core Qt6::Widgets)
+target_link_libraries(multi_serial_ui PUBLIC multi_serial_core Qt6::Widgets Qt6::Network)
 target_compile_definitions(multi_serial_ui PRIVATE MULTISERIAL_VERSION="${PROJECT_VERSION}")
 if(WIN32)
     target_link_libraries(multi_serial_ui PUBLIC dwmapi)
@@ -101,10 +103,14 @@ if(BUILD_TESTING)
     qt_add_executable(textlogstreamtests tests/textlogstreamtests.cpp)
     target_link_libraries(textlogstreamtests PRIVATE multi_serial_ui Qt6::Test)
     add_test(NAME text_log_stream COMMAND textlogstreamtests)
+    qt_add_executable(mcptests tests/mcptests.cpp)
+    target_link_libraries(mcptests PRIVATE multi_serial_ui Qt6::Test)
+    target_compile_definitions(mcptests PRIVATE MULTISERIAL_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+    add_test(NAME mcp_diagnostics COMMAND mcptests -platform offscreen)
     if(WIN32)
         # Qt no longer ships fonts; the offscreen platform must be pointed at the system font directory.
         file(TO_CMAKE_PATH "$ENV{WINDIR}/Fonts" _ms_font_dir)
-        set_tests_properties(ui_lifecycle log_export PROPERTIES ENVIRONMENT "QT_QPA_FONTDIR=${_ms_font_dir}")
+        set_tests_properties(ui_lifecycle log_export mcp_diagnostics PROPERTIES ENVIRONMENT "QT_QPA_FONTDIR=${_ms_font_dir}")
     endif()
 endif()
 

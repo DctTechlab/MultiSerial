@@ -288,6 +288,12 @@ void paintIcon(QPainter &p, Icon glyph, const QColor &color) {
             for (int x : {4, 14}) for (int y : {4, 14}) p.drawRoundedRect(QRectF(x, y, 6, 6), 1, 1); break;
         case Icon::Terminal:
             p.drawRoundedRect(QRectF(3, 4, 18, 16), 2, 2); p.drawLine(7, 9, 10, 12); p.drawLine(10, 12, 7, 15); p.drawLine(13, 15, 17, 15); break;
+        case Icon::Network:
+            p.drawRoundedRect(QRectF(9, 2, 6, 6), 1, 1);
+            p.drawLine(12, 8, 12, 12);
+            p.drawPolyline(QPolygonF{{5, 16}, {5, 12}, {19, 12}, {19, 16}});
+            for (int x : {2, 16}) p.drawRoundedRect(QRectF(x, 16, 6, 6), 1, 1);
+            break;
         case Icon::Protocol:
             p.drawRoundedRect(QRectF(3, 3, 7, 7), 1, 1); p.drawRoundedRect(QRectF(14, 14, 7, 7), 1, 1);
             p.drawLine(10, 6, 17, 6); p.drawLine(17, 6, 17, 14); p.drawLine(7, 10, 7, 17); p.drawLine(7, 17, 14, 17); break;
@@ -405,6 +411,8 @@ QColor iconColor(IconTone tone, QIcon::Mode mode) {
     case IconTone::Button: return QColor(colors().buttonText);
     case IconTone::OnAccent: return QColor(colors().onAccent);
     case IconTone::Danger: return QColor(colors().danger);
+    case IconTone::Accent: return QColor(currentTheme() == Theme::Dark ? colors().selectionText : colors().accent);
+    case IconTone::Warning: return QColor(colors().warning);
     case IconTone::Success: return QColor(colors().success);
     case IconTone::Muted: return QColor(colors().muted);
     case IconTone::Rail: return QColor(railColors().text);
@@ -501,8 +509,8 @@ void applyTheme(QApplication &app, Theme theme) {
         QFrame#workspaceSidebar, QFrame#channelRailHeader, QFrame#channelRailFooter { background: @{railBg}; border: none; }
         QFrame#workspaceCommandBar { background: @{commandBar}; border: none; border-bottom: 1px solid @{border}; }
         QFrame#commandDivider { background: @{border}; border: none; }
-        QFrame#workspaceCommandBar QPushButton { min-height: 21px; padding: 3px 9px; }
-        QFrame#workspaceCommandBar QPushButton:pressed { padding: 4px 8px 2px 10px; }
+        QFrame#workspaceCommandBar QPushButton { min-height: 21px; padding: 3px 6px; }
+        QFrame#workspaceCommandBar QPushButton:pressed { padding: 4px 5px 2px 7px; }
         QFrame#workspaceCommandBar QPushButton[utility="true"] { padding: 0; border-radius: 4px; }
         QFrame#workspaceCommandBar QPushButton[utility="true"]:pressed { padding: 1px 0 0 1px; }
         QFrame#workspaceCommandBar QPushButton#markChannelsButton {
@@ -557,6 +565,12 @@ void applyTheme(QApplication &app, Theme theme) {
         QPushButton[role="quiet"]:checked { color: @{buttonText}; background: @{accentTint}; border-color: transparent; }
         QPushButton[role="quiet"]:checked:hover { background: @{selection}; }
         QPushButton[role="quiet"]:checked:pressed { background: @{pressed}; }
+        QPushButton#mcpStatus { background: @{accentTint}; color: @{diagnosticText}; border-color: @{selection}; font-weight: 600; }
+        QPushButton#mcpStatus[sharing="authenticated"] { color: @{success}; background: @{successTint}; border-color: @{success}; }
+        QPushButton#mcpStatus[sharing="anonymous"] { color: @{warning}; background: @{surface}; border-color: @{warning}; }
+        QPushButton#mcpStatus:hover { background: @{hover}; border-color: @{railAccent}; }
+        QPushButton#mcpStatus:pressed { background: @{pressed}; }
+        QPushButton#mcpStatus[keyboardFocus="true"]:focus { border-color: @{railAccent}; }
         QPushButton[role="secondary"] { color: @{buttonText}; background: @{surface}; border-color: @{controlBorder}; }
         QPushButton[role="secondary"]:hover { background: @{hover}; border-color: @{controlHover}; }
         QPushButton[role="secondary"]:pressed { background: @{pressed}; border-color: @{controlHover}; }
@@ -627,6 +641,20 @@ void applyTheme(QApplication &app, Theme theme) {
         QPlainTextEdit#frameUtf8Preview[hexDump="true"] { font-family: "Cascadia Mono", "Consolas", monospace; }
         QHeaderView::section { color: @{muted}; background: @{surfaceAlt}; border: none; border-bottom: 1px solid @{border}; padding: 5px 9px; font-weight: 600; }
         QListWidget#channelList { background: @{railBg}; border: none; outline: none; }
+        QLabel#mcpHeading { color: @{text}; font-size: 16px; font-weight: 600; }
+        QListWidget#mcpChannels, QListWidget#mcpAudit {
+            color: @{text}; background: @{surface}; border: 1px solid @{border}; border-radius: 4px;
+            padding: 3px; outline: none;
+        }
+        QListWidget#mcpChannels::item, QListWidget#mcpAudit::item { padding: 5px; }
+        QListWidget#mcpChannels::item:selected, QListWidget#mcpAudit::item:selected {
+            color: @{selectionText}; background: @{selection};
+        }
+        QListWidget#mcpChannels::indicator {
+            width: 14px; height: 14px; border: 1px solid @{controlHover}; border-radius: 3px; background: @{surface};
+        }
+        QListWidget#mcpChannels::indicator:checked { background: @{checkFill}; border-color: @{accent}; image: url(:/controls/check.png); }
+        QListWidget#mcpChannels::item:disabled { color: @{disabled}; }
         QListWidget#channelList QScrollBar:vertical, QListWidget#channelList QScrollBar::add-page:vertical, QListWidget#channelList QScrollBar::sub-page:vertical { background: @{railBg}; }
         QListWidget#channelList QScrollBar::handle:vertical { background: @{railBorder}; }
         QTabWidget::pane { background: @{surface}; border: none; }
@@ -704,6 +732,8 @@ void applyTheme(QApplication &app, Theme theme) {
         {"selectionText", colors().selectionText},
         {"accentTint", colors().accentTint},
         {"scrollTrack", colors().scrollTrack},
+        {"diagnosticText", theme == Theme::Dark ? colors().selectionText : colors().accent},
+        {"warning", colors().warning},
         {"success", colors().success},
         {"successTint", colors().successTint},
         {"alertTint", theme == Theme::Dark ? "#442c30" : "#fbe9e9"},

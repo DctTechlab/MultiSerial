@@ -103,7 +103,7 @@ QWidget *sourcePage(const Sources &links) {
     addRow(0, "MultiSerial", links.application.isEmpty()
                              ? localized("开发构建，请向分发者索取源码", "Development build. Ask the distributor for source.")
                              : localized("应用程序与构建脚本", "Application and build scripts"), links.application);
-    addRow(2, "Qt Base", localized("核心库、图形界面与控件", "Core, GUI and Widgets"), links.base);
+    addRow(2, "Qt Base", localized("核心库、图形界面、控件与网络", "Core, GUI, Widgets and Network"), links.base);
     addRow(4, "Qt Serial Port", localized("串口通信模块", "Serial communication module"), links.serial);
     return page;
 }

@@ -509,8 +509,6 @@ QWidget *PortPanel::buildTerminalToolbar() {
     m_record->setToolTip(ms::localized("将接收到的原始字节录制到文件", "Record raw received bytes to a file"));
     m_textLogButton = button(ms::localized("持续日志", "Text log"), ui::Icon::Terminal, "textLogButton");
     m_textLogButton->setProperty("role", "quiet");
-    m_textLogButton->setAccessibleName(ms::localized("持续写入文本日志", "Continuously write a text log"));
-    m_textLogButton->setToolTip(ms::localized("把带时间和收发标记的文本日志持续写入文件（UTF-8，追加）；不受 3000 行显示上限、暂停和清屏影响。", "Append timestamped RX/TX entries to a UTF-8 text file. Logging continues when the view is paused, cleared, or reaches its 3,000-line limit."));
     auto *save = button(ms::localized("保存日志", "Save log"), ui::Icon::Save, "saveLogButton");
     m_saveLog = save;
     save->setProperty("role", "quiet");
@@ -636,7 +634,7 @@ void PortPanel::buildTerminal() {
     m_receive = new ui::TerminalView;
     m_receive->setObjectName("receiveView");
     m_receive->setReadOnly(true);
-    m_receive->setMaximumBlockCount(3000);
+    m_receive->setMaximumBlockCount(ui::TextLogStream::MaxDisplayBlocks);
     m_receive->setMinimumHeight(120);
     m_receive->setAccessibleName(ms::localized("串口接收数据", "Serial receive log"));
     m_receive->setLineWrapMode(QPlainTextEdit::WidgetWidth);
@@ -832,10 +830,10 @@ QWidget *PortPanel::buildParsePage() {
     table(m_frames);
     m_frames->setEditTriggers(QAbstractItemView::NoEditTriggers);
     m_frames->setColumnWidth(FrameSequenceColumn, 58);
-    m_frames->setColumnWidth(FrameTimeColumn, 136);
+    m_frames->setColumnWidth(FrameTimeColumn, 118);
     m_frames->setColumnWidth(FrameIntervalColumn, 74);
     m_frames->setColumnWidth(FrameSizeColumn, 52);
-    m_frames->setColumnWidth(FrameCheckColumn, 80);
+    m_frames->setColumnWidth(FrameCheckColumn, 98);
     m_frames->horizontalHeader()->setStretchLastSection(true);
     frameLayout->addWidget(m_frames, 1);
     parseSplit->addWidget(framePage);

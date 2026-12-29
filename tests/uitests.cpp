@@ -614,7 +614,7 @@ private slots:
         QPlainTextEdit view;
         view.resize(420, 200);
         view.setLineWrapMode(QPlainTextEdit::WidgetWidth);
-        view.setMaximumBlockCount(3000);
+        view.setMaximumBlockCount(ui::TextLogStream::MaxDisplayBlocks);
         view.show();
         ui::LogFilter filter(&view);
         view.setPlainText(QStringLiteral("noise\nfirst TaR"));
@@ -660,12 +660,12 @@ private slots:
         view.clear();
         QVERIFY(view.toPlainText().isEmpty());
         QString batch;
-        for (int i = 0; i < 3020; ++i)
+        for (int i = 0; i < ui::TextLogStream::MaxDisplayBlocks + 20; ++i)
             batch += (i % 150 == 0 ? QStringLiteral("target ") : QStringLiteral("noise ")) + QString::number(i) + QLatin1Char('\n');
         QTextCursor end(view.document());
         end.movePosition(QTextCursor::End);
         end.insertText(batch);
-        QCOMPARE(view.document()->blockCount(), 3000);
+        QCOMPARE(view.document()->blockCount(), ui::TextLogStream::MaxDisplayBlocks);
         int visibleCount = 0;
         for (QTextBlock block = view.document()->begin(); block.isValid(); block = block.next()) {
             const bool expected = block.text().contains(QStringLiteral("target"), Qt::CaseInsensitive);
@@ -2982,7 +2982,7 @@ private slots:
         QVERIFY(remove && usable(remove));
         int previousRight = -1;
         QVERIFY(!commandBar->findChild<QPushButton *>("exportChannelLogButton"));
-        for (const char *name : {"primary", "refreshPortsButton", "disconnectAllButton", "markChannelsButton", "markMenuButton", "paletteButton",
+        for (const char *name : {"primary", "refreshPortsButton", "disconnectAllButton", "markChannelsButton", "markMenuButton", "mcpStatus", "paletteButton",
                                  "themeToggleButton", "languageButton", "moreMenuButton"}) {
             auto *action = commandBar->findChild<QPushButton *>(name);
             QVERIFY2(action && usable(action), name);
@@ -3801,8 +3801,11 @@ private slots:
             feedRaw(raw);
         };
         const auto topLine = [&] { return view->cursorForPosition(QPoint(6, 8)).block().text(); };
-        for (int i = 0; i < 8; ++i) feedLines(400);
-        QCOMPARE(view->document()->blockCount(), 3000);
+        QCOMPARE(view->maximumBlockCount(), 10000);
+        for (int i = 0; i < 25; ++i) feedLines(400);
+        QCOMPARE(view->document()->blockCount(), 10000);
+        QVERIFY(view->document()->firstBlock().text().endsWith(QStringLiteral("line 1")));
+        QVERIFY(view->document()->lastBlock().previous().text().endsWith(QStringLiteral("line 9999")));
         QCoreApplication::processEvents();
         QTRY_VERIFY(bar->maximum() > 2000);
         QCOMPARE(bar->value(), bar->maximum());
@@ -3828,7 +3831,7 @@ private slots:
         QCoreApplication::processEvents();
         QCOMPARE(topLine(), reading);
         // Once the line being read is evicted itself, the view stays at the top.
-        for (int i = 0; i < 8; ++i) feedLines(400);
+        for (int i = 0; i < 14; ++i) feedLines(400);
         QCoreApplication::processEvents();
         QCOMPARE(bar->value(), 0);
         QVERIFY(bar->maximum() > 2000);
@@ -3848,7 +3851,7 @@ private slots:
         QVERIFY2(document->characterCount() <= ui::TextLogStream::MaxRetainedCharacters,
                  qPrintable(QString::number(document->characterCount())));
         QVERIFY(document->characterCount() > ui::TextLogStream::MaxRetainedCharacters / 2);
-        QVERIFY(document->blockCount() < 3000);
+        QVERIFY(document->blockCount() < ui::TextLogStream::MaxDisplayBlocks);
         for (QTextBlock block = document->begin(); block.isValid(); block = block.next())
             QVERIFY(block.length() <= ui::TextLogStream::MaxLineCharacters + 64);
         QVERIFY(view->toPlainText().endsWith(QStringLiteral("END\n")));
@@ -4091,12 +4094,12 @@ private slots:
             clear->click();
             pause->setChecked(false);
             // More lines than the view keeps.
-            for (int batchNo = 0; batchNo < 7; ++batchNo) {
+            for (int batchNo = 0; batchNo < 21; ++batchNo) {
                 QByteArray raw;
                 for (int i = 0; i < 500; ++i) raw += "n " + QByteArray::number(batchNo * 500 + i) + "\n";
                 feed(raw);
             }
-            QCOMPARE(view->document()->blockCount(), 3000);
+            QCOMPARE(view->document()->blockCount(), 10000);
             // More in one batch than the view renders.
             feed(QByteArray(20000, 'z') + "\n");
             QVERIFY(view->toPlainText().contains(QStringLiteral("[视图限流]")));
@@ -4120,8 +4123,8 @@ private slots:
             QVERIFY(text.contains(QStringLiteral("RX  old session\n[03:04:05.678] RX  Knew session\n")));
             QVERIFY(text.contains(QStringLiteral("] 开始记录  ")));
             QVERIFY(text.contains(QStringLiteral("[03:04:05.678] RX  first line\n[03:04:05.678] RX  partial while paused\n")));
-            QCOMPARE(text.count(QRegularExpression(QStringLiteral("\\[03:04:05\\.678\\] RX  n \\d+\n"))), 3500);
-            QVERIFY(text.contains(QStringLiteral("RX  n 0\n")) && text.contains(QStringLiteral("RX  n 3499\n")));
+            QCOMPARE(text.count(QRegularExpression(QStringLiteral("\\[03:04:05\\.678\\] RX  n \\d+\n"))), 10500);
+            QVERIFY(text.contains(QStringLiteral("RX  n 0\n")) && text.contains(QStringLiteral("RX  n 10499\n")));
             QCOMPARE(text.count(QLatin1Char('z')), 20000);
             QVERIFY(text.contains(QStringLiteral("[03:04:05.678] RX  01 AB\n")));
             QVERIFY(text.contains(QStringLiteral("断开时有 5 字节未发出")));

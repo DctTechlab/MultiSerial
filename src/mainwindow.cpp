@@ -1,5 +1,6 @@
 #include "mainwindow.h"
 #include "portpanel.h"
+#include "mcp/server.h"
 #include "ui/language.h"
 #include "ui/motion.h"
 #include "ui/theme.h"
@@ -326,7 +327,7 @@ QWidget *MainWindow::buildCommandBar() {
     bar->setAccessibleName(ms::localized("全局工具栏", "Main toolbar"));
     auto *layout = new QHBoxLayout(bar);
     layout->setContentsMargins(12, 4, 10, 4);
-    layout->setSpacing(5);
+    layout->setSpacing(4);
 
     m_addChannel = new QPushButton(ui::icon(ui::Icon::Plus, ui::IconTone::OnAccent), ms::localized("添加通道", "Add channel"));
     m_addChannel->setObjectName("primary");
@@ -349,6 +350,7 @@ QWidget *MainWindow::buildCommandBar() {
     divider->setFixedSize(1, 17);
     layout->addWidget(divider, 0, Qt::AlignVCenter);
     buildMarkerActions(layout);
+    buildDiagnosticsButton(layout);
     layout->addStretch();
     buildUtilityActions(layout);
 
@@ -402,6 +404,31 @@ void MainWindow::buildMarkerActions(QHBoxLayout *layout) {
     connect(mark, &QPushButton::clicked, m_quickMark, &QAction::trigger);
     connect(m_quickMark, &QAction::triggered, this, [this] { markConnectedChannels(); });
     connect(m_markWithNote, &QAction::triggered, this, &MainWindow::promptForMarkerNote);
+}
+
+void MainWindow::buildDiagnosticsButton(QHBoxLayout *layout) {
+    m_diagnostics = new mcp::Server(this);
+    auto *button = new QPushButton;
+    button->setObjectName("mcpStatus");
+    button->setIconSize(QSize(17, 17));
+    layout->addWidget(button);
+    connect(button, &QPushButton::clicked, this, &MainWindow::showDiagnostics);
+    const auto sync = [button, server = m_diagnostics](bool active) {
+        const bool anonymous = active && !server->requiresAuthentication();
+        button->setText(!active ? ms::localized("MCP 诊断", "MCP diagnostics")
+            : anonymous ? ms::localized("MCP · 免认证", "MCP · No auth") : ms::localized("MCP 共享中", "MCP active"));
+        button->setToolTip(!active ? ms::localized("设置 MCP 局域网只读诊断（未共享）", "Set up read-only MCP diagnostics (sharing off)")
+            : anonymous ? ms::localized("正在免认证共享日志，点击管理共享", "Sharing logs without authentication. Manage sharing")
+                        : ms::localized("正在通过令牌认证共享日志，点击管理共享", "Sharing logs with token authentication. Manage sharing"));
+        button->setIcon(ui::icon(ui::Icon::Network, !active ? ui::IconTone::Accent
+            : anonymous ? ui::IconTone::Warning : ui::IconTone::Success));
+        button->setProperty("sharing", !active ? "off" : anonymous ? "anonymous" : "authenticated");
+        button->style()->unpolish(button);
+        button->style()->polish(button);
+        button->update();
+    };
+    connect(m_diagnostics, &mcp::Server::activeChanged, button, sync);
+    sync(false);
 }
 
 void MainWindow::buildUtilityActions(QHBoxLayout *layout) {
@@ -928,6 +955,7 @@ void MainWindow::setInspectorsVisible(bool visible) {
 }
 
 void MainWindow::closeEvent(QCloseEvent *event) {
+    m_diagnostics->stop();
     for (auto *p : m_channels) p->stopActivities();
     QMainWindow::closeEvent(event);
 }
